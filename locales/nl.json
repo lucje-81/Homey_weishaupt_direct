@@ -1,0 +1,124 @@
+{
+  "unknown": "Onbekend (code {{code}})",
+  "errors": {
+    "auth": "Gebruikersnaam of wachtwoord onjuist. Controleer de apparaatinstellingen.",
+    "unreachable": "Ketel niet bereikbaar. Controleer het IP-adres en het netwerk.",
+    "write_disabled": "Wijzigen staat uit. Zet \"Wijzigingen op de ketel toestaan\" aan in de apparaatinstellingen.",
+    "write_invalid": "Ongeldige waarde.",
+    "write_rejected": "De ketel weigert deze wijziging.",
+    "write_not_confirmed": "De ketel heeft de wijziging niet overgenomen.",
+    "write_too_fast": "Te snel na elkaar gewijzigd. Wacht een minuut.",
+    "no_active_preset": "De regelaar gebruikt nu geen comfort-, normaal- of verlaagde temperatuur, dus er valt niets te wijzigen."
+  },
+  "pair": {
+    "title": "Verbind met de ketel",
+    "intro": "Vul het lokale IP-adres van het Systemgerät (WEM-SG) van je Weishaupt-ketel in. De app praat rechtstreeks met de ketel, zonder WEM-portaal.",
+    "host": "IP-adres van de ketel",
+    "host_hint": "Tip: geef de ketel een vast IP-adres in je router, anders kan het adres veranderen.",
+    "username": "Gebruikersnaam",
+    "password": "Wachtwoord",
+    "connect": "Verbinden",
+    "errors": {
+      "no_host": "Vul het IP-adres van de ketel in.",
+      "auth": "Gebruikersnaam of wachtwoord onjuist.",
+      "unreachable": "Geen verbinding met de ketel ({{detail}}). Controleer het IP-adres en of de JSON-interface in het ketelmenu aanstaat.",
+      "not_connected": "Nog niet verbonden met de ketel."
+    }
+  },
+  "burner": {
+    "0": "Brander uit",
+    "1": "Voorspoelen",
+    "2": "Brander aan: gestuurd bedrijf",
+    "3": "Brander aan: geregeld bedrijf",
+    "4": "Naspoelen"
+  },
+  "wtc_phase": {
+    "0": "Normaal bedrijf",
+    "10": "Pompnaloop",
+    "15": "Taktsperre brander (verwarmen)",
+    "20": "Sperre minimaal verwarmingsvermogen",
+    "24": "Adaptatie gasklep bezig",
+    "25": "Vertraagd verwarmingsbedrijf",
+    "30": "Softstart warm water",
+    "35": "Afregeling via afstandsbediening",
+    "40": "Spreiding aanvoer/afgas",
+    "45": "Spreiding aanvoer/retour",
+    "50": "Afregeling afgastemperatuur",
+    "55": "Uitschakeling via afstandsbediening",
+    "60": "Uitschakeling minimale circulatie",
+    "70": "SCOT-kalibratie bezig"
+  },
+  "mode": {
+    "1": "Systeem standby",
+    "2": "Systeem zomer",
+    "3": "Dekvloer: functioneel opwarmen",
+    "4": "Dekvloer: belegrijp opwarmen",
+    "5": "Vakantie",
+    "6": "Tijdprogramma 1",
+    "7": "Tijdprogramma 2",
+    "8": "Tijdprogramma 3",
+    "9": "Zomer",
+    "10": "Verlaagd",
+    "11": "Normaal",
+    "12": "Comfort",
+    "13": "Standby"
+  },
+  "fault": {
+    "none": "Geen storing",
+    "active": "{{kind}} {{number}} (module {{module}})",
+    "kind": {
+      "1": "Storing",
+      "2": "Waarschuwing",
+      "3": "Info"
+    },
+    "known": {
+      "3_1": "Onderhoud nodig"
+    }
+  },
+  "circuit": {
+    "default1": "Kring 1",
+    "default2": "Kring 2"
+  },
+  "titles": {
+    "flow": "Aanvoertemperatuur {{circuit}}",
+    "flow_target": "Aanvoersetpunt {{circuit}}",
+    "mode": "Actuele modus {{circuit}}",
+    "mode_set": "Modus instellen {{circuit}}",
+    "room_comfort": "Kamertemperatuur comfort {{circuit}}",
+    "room_normal": "Kamertemperatuur normaal {{circuit}}",
+    "room_reduced": "Kamertemperatuur verlaagd {{circuit}}",
+    "setpoint": "Huidige kamersetpoint {{circuit}}",
+    "status": "Status {{circuit}}"
+  },
+  "status": {
+    "1": "Kamervorstbescherming",
+    "2": "Installatievorstbescherming",
+    "16": "Ingang H1: sonde",
+    "17": "Ingang H1: comfort",
+    "18": "Ingang H1: normaal",
+    "19": "Ingang H1: verlaagd",
+    "20": "Ingang H1: standby",
+    "21": "Ingang H1: nood-uit",
+    "24": "Party",
+    "32": "Optimalisatie",
+    "33": "Niveauverhoging",
+    "48": "Externe noodafname",
+    "49": "Extern overaanbod",
+    "50": "Externe verwarmingsvoorgave",
+    "51": "Warmwatervoorrang",
+    "64": "Zomerbedrijf",
+    "65": "Verwarmingsgrens kamer",
+    "66": "Verwarmingsgrens aanvoer",
+    "67": "Kamerthermostaat",
+    "80": "Comfort",
+    "81": "Normaal",
+    "82": "Verlaagd",
+    "83": "Vorst",
+    "84": "Vorstbescherming actief"
+  },
+  "sensor": {
+    "not_set": "Geen sensor ingesteld",
+    "not_found": "Geen temperatuursensor met de naam \"{{name}}\" gevonden",
+    "no_access": "Geen toegang tot de Homey-apparaten (controleer de rechten van de app)"
+  }
+}

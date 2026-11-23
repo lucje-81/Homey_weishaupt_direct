@@ -1,0 +1,832 @@
+{
+  "id": "community.weishaupt.wtclocal",
+  "version": "1.4.1",
+  "compatibility": ">=5.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Weishaupt WTC (local)",
+    "nl": "Weishaupt WTC (lokaal)"
+  },
+  "description": {
+    "en": "Read your Weishaupt WTC gas boiler locally over the network, without the WEM portal.",
+    "nl": "Lees je Weishaupt WTC-gasketel lokaal uit via het netwerk, zonder WEM-portaal."
+  },
+  "category": [
+    "climate"
+  ],
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "brandColor": "#C8442B",
+  "icon": "/assets/icon.svg",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Eigen project"
+  },
+  "capabilities": {
+    "burner_active": {
+      "type": "boolean",
+      "title": {
+        "en": "Burner",
+        "nl": "Brander"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "titleTrue": {
+        "en": "On",
+        "nl": "Aan"
+      },
+      "titleFalse": {
+        "en": "Off",
+        "nl": "Uit"
+      },
+      "icon": "/assets/capabilities/flame.svg"
+    },
+    "burner_phase": {
+      "type": "string",
+      "title": {
+        "en": "Burner phase",
+        "nl": "Branderfase"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/flame.svg"
+    },
+    "wtc_phase": {
+      "type": "string",
+      "title": {
+        "en": "Boiler operating phase",
+        "nl": "Bedrijfsfase ketel"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/list.svg"
+    },
+    "heating_mode": {
+      "type": "string",
+      "title": {
+        "en": "Current mode circuit 1",
+        "nl": "Actuele modus kring 1"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/list.svg"
+    },
+    "fault_info": {
+      "type": "string",
+      "title": {
+        "en": "Fault status",
+        "nl": "Storingsstatus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/warning.svg"
+    },
+    "system_pressure": {
+      "type": "number",
+      "title": {
+        "en": "System pressure",
+        "nl": "Installatiedruk"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "bar"
+      },
+      "decimals": 2,
+      "insights": true,
+      "icon": "/assets/capabilities/gauge.svg"
+    },
+    "flow_rate": {
+      "type": "number",
+      "title": {
+        "en": "Flow rate",
+        "nl": "Debiet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "l/h"
+      },
+      "decimals": 0,
+      "insights": true,
+      "icon": "/assets/capabilities/droplet.svg"
+    },
+    "heat_yesterday_total": {
+      "type": "number",
+      "title": {
+        "en": "Heat yesterday (total)",
+        "nl": "Warmte gisteren (totaal)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "kWh"
+      },
+      "decimals": 2,
+      "icon": "/assets/capabilities/bolt.svg"
+    },
+    "heat_yesterday_heating": {
+      "type": "number",
+      "title": {
+        "en": "Heat yesterday (heating)",
+        "nl": "Warmte gisteren (verwarming)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "kWh"
+      },
+      "decimals": 2,
+      "icon": "/assets/capabilities/bolt.svg"
+    },
+    "heat_yesterday_dhw": {
+      "type": "number",
+      "title": {
+        "en": "Heat yesterday (hot water)",
+        "nl": "Warmte gisteren (warm water)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "kWh"
+      },
+      "decimals": 2,
+      "icon": "/assets/capabilities/bolt.svg"
+    },
+    "heating_mode2": {
+      "type": "string",
+      "title": {
+        "en": "Current mode circuit 2",
+        "nl": "Actuele modus kring 2"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/list.svg"
+    },
+    "heating_mode_set": {
+      "type": "enum",
+      "title": {
+        "en": "Set mode circuit 1",
+        "nl": "Modus instellen kring 1"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "icon": "/assets/capabilities/list.svg",
+      "values": [
+        {
+          "id": "standby",
+          "title": {
+            "en": "Standby",
+            "nl": "Standby"
+          }
+        },
+        {
+          "id": "time_program_1",
+          "title": {
+            "en": "Time program 1",
+            "nl": "Tijdprogramma 1"
+          }
+        },
+        {
+          "id": "time_program_2",
+          "title": {
+            "en": "Time program 2",
+            "nl": "Tijdprogramma 2"
+          }
+        },
+        {
+          "id": "time_program_3",
+          "title": {
+            "en": "Time program 3",
+            "nl": "Tijdprogramma 3"
+          }
+        },
+        {
+          "id": "summer",
+          "title": {
+            "en": "Summer",
+            "nl": "Zomer"
+          }
+        },
+        {
+          "id": "comfort",
+          "title": {
+            "en": "Comfort",
+            "nl": "Comfort"
+          }
+        },
+        {
+          "id": "normal",
+          "title": {
+            "en": "Normal",
+            "nl": "Normaal"
+          }
+        },
+        {
+          "id": "reduced",
+          "title": {
+            "en": "Reduced",
+            "nl": "Verlaagd"
+          }
+        }
+      ]
+    },
+    "heating_mode_set2": {
+      "type": "enum",
+      "title": {
+        "en": "Set mode circuit 2",
+        "nl": "Modus instellen kring 2"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "icon": "/assets/capabilities/list.svg",
+      "values": [
+        {
+          "id": "standby",
+          "title": {
+            "en": "Standby",
+            "nl": "Standby"
+          }
+        },
+        {
+          "id": "time_program_1",
+          "title": {
+            "en": "Time program 1",
+            "nl": "Tijdprogramma 1"
+          }
+        },
+        {
+          "id": "time_program_2",
+          "title": {
+            "en": "Time program 2",
+            "nl": "Tijdprogramma 2"
+          }
+        },
+        {
+          "id": "time_program_3",
+          "title": {
+            "en": "Time program 3",
+            "nl": "Tijdprogramma 3"
+          }
+        },
+        {
+          "id": "summer",
+          "title": {
+            "en": "Summer",
+            "nl": "Zomer"
+          }
+        },
+        {
+          "id": "comfort",
+          "title": {
+            "en": "Comfort",
+            "nl": "Comfort"
+          }
+        },
+        {
+          "id": "normal",
+          "title": {
+            "en": "Normal",
+            "nl": "Normaal"
+          }
+        },
+        {
+          "id": "reduced",
+          "title": {
+            "en": "Reduced",
+            "nl": "Verlaagd"
+          }
+        }
+      ]
+    },
+    "system_mode": {
+      "type": "enum",
+      "title": {
+        "en": "System operating mode",
+        "nl": "Bedrijfsmode systeem"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "icon": "/assets/capabilities/list.svg",
+      "values": [
+        {
+          "id": "standby",
+          "title": {
+            "en": "Standby",
+            "nl": "Standby"
+          }
+        },
+        {
+          "id": "summer",
+          "title": {
+            "en": "Summer",
+            "nl": "Zomer"
+          }
+        },
+        {
+          "id": "automatic",
+          "title": {
+            "en": "Automatic",
+            "nl": "Automatisch"
+          }
+        }
+      ]
+    },
+    "heating_status": {
+      "type": "string",
+      "title": {
+        "en": "Status circuit 1",
+        "nl": "Status kring 1"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/list.svg"
+    },
+    "heating_status2": {
+      "type": "string",
+      "title": {
+        "en": "Status circuit 2",
+        "nl": "Status kring 2"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/list.svg"
+    }
+  },
+  "drivers": [
+    {
+      "id": "wtc",
+      "name": {
+        "en": "Weishaupt WTC gas boiler",
+        "nl": "Weishaupt WTC-gasketel"
+      },
+      "class": "sensor",
+      "connectivity": [
+        "lan"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "icon": "/drivers/wtc/assets/icon.svg",
+      "images": {
+        "small": "/drivers/wtc/assets/images/small.png",
+        "large": "/drivers/wtc/assets/images/large.png",
+        "xlarge": "/drivers/wtc/assets/images/xlarge.png"
+      },
+      "capabilities": [
+        "burner_active",
+        "burner_phase",
+        "measure_temperature.boiler",
+        "measure_temperature.flow",
+        "measure_temperature.dhw",
+        "measure_temperature.outdoor",
+        "measure_power",
+        "alarm_generic.fault",
+        "fault_info",
+        "wtc_phase",
+        "system_mode",
+        "heating_mode",
+        "heating_status",
+        "measure_temperature.setpoint",
+        "heating_mode_set",
+        "target_temperature.comfort",
+        "target_temperature.normal",
+        "target_temperature.reduced",
+        "measure_temperature.flow2",
+        "measure_temperature.flow_target2",
+        "heating_mode2",
+        "heating_status2",
+        "measure_temperature.setpoint2",
+        "heating_mode_set2",
+        "target_temperature.comfort2",
+        "target_temperature.normal2",
+        "target_temperature.reduced2",
+        "measure_temperature.flow_target",
+        "measure_temperature.dhw_target",
+        "system_pressure",
+        "flow_rate",
+        "heat_yesterday_total",
+        "heat_yesterday_heating",
+        "heat_yesterday_dhw"
+      ],
+      "capabilitiesOptions": {
+        "measure_temperature.boiler": {
+          "title": {
+            "en": "Boiler temperature",
+            "nl": "Ketelwatertemperatuur"
+          }
+        },
+        "measure_temperature.flow": {
+          "title": {
+            "en": "Flow temperature circuit 1",
+            "nl": "Aanvoertemperatuur kring 1"
+          }
+        },
+        "measure_temperature.flow_target": {
+          "title": {
+            "en": "Flow set point circuit 1",
+            "nl": "Aanvoersetpunt kring 1"
+          }
+        },
+        "measure_temperature.dhw": {
+          "title": {
+            "en": "Hot water temperature",
+            "nl": "Warmwatertemperatuur"
+          }
+        },
+        "measure_temperature.dhw_target": {
+          "title": {
+            "en": "Hot water set point",
+            "nl": "Warmwatersetpunt"
+          }
+        },
+        "measure_temperature.outdoor": {
+          "title": {
+            "en": "Outdoor temperature",
+            "nl": "Buitentemperatuur"
+          }
+        },
+        "measure_power": {
+          "title": {
+            "en": "Heat output",
+            "nl": "Warmtevermogen"
+          }
+        },
+        "alarm_generic.fault": {
+          "title": {
+            "en": "Fault",
+            "nl": "Storing"
+          }
+        },
+        "measure_temperature.flow2": {
+          "title": {
+            "en": "Flow temperature circuit 2",
+            "nl": "Aanvoertemperatuur kring 2"
+          }
+        },
+        "measure_temperature.flow_target2": {
+          "title": {
+            "en": "Flow set point circuit 2",
+            "nl": "Aanvoersetpunt kring 2"
+          }
+        },
+        "target_temperature.comfort": {
+          "title": {
+            "en": "Room temperature comfort circuit 1",
+            "nl": "Kamertemperatuur comfort kring 1"
+          },
+          "min": 5,
+          "max": 30,
+          "step": 0.5
+        },
+        "target_temperature.normal": {
+          "title": {
+            "en": "Room temperature normal circuit 1",
+            "nl": "Kamertemperatuur normaal kring 1"
+          },
+          "min": 5,
+          "max": 30,
+          "step": 0.5
+        },
+        "target_temperature.reduced": {
+          "title": {
+            "en": "Room temperature reduced circuit 1",
+            "nl": "Kamertemperatuur verlaagd kring 1"
+          },
+          "min": 5,
+          "max": 30,
+          "step": 0.5
+        },
+        "target_temperature.comfort2": {
+          "title": {
+            "en": "Room temperature comfort circuit 2",
+            "nl": "Kamertemperatuur comfort kring 2"
+          },
+          "min": 5,
+          "max": 30,
+          "step": 0.5
+        },
+        "target_temperature.normal2": {
+          "title": {
+            "en": "Room temperature normal circuit 2",
+            "nl": "Kamertemperatuur normaal kring 2"
+          },
+          "min": 5,
+          "max": 30,
+          "step": 0.5
+        },
+        "target_temperature.reduced2": {
+          "title": {
+            "en": "Room temperature reduced circuit 2",
+            "nl": "Kamertemperatuur verlaagd kring 2"
+          },
+          "min": 5,
+          "max": 30,
+          "step": 0.5
+        },
+        "measure_temperature.setpoint": {
+          "title": {
+            "en": "Current room set point circuit 1",
+            "nl": "Huidige kamersetpoint kring 1"
+          }
+        },
+        "measure_temperature.setpoint2": {
+          "title": {
+            "en": "Current room set point circuit 2",
+            "nl": "Huidige kamersetpoint kring 2"
+          }
+        }
+      },
+      "pair": [
+        {
+          "id": "configure",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Connection",
+            "nl": "Verbinding"
+          },
+          "children": [
+            {
+              "id": "host",
+              "type": "text",
+              "label": {
+                "en": "IP address",
+                "nl": "IP-adres"
+              },
+              "hint": {
+                "en": "Local IP address of the boiler system unit (WEM-SG). Use a fixed address.",
+                "nl": "Lokaal IP-adres van het Systemgerät (WEM-SG) van de ketel. Gebruik een vast adres."
+              },
+              "value": ""
+            },
+            {
+              "id": "username",
+              "type": "text",
+              "label": {
+                "en": "User name",
+                "nl": "Gebruikersnaam"
+              },
+              "value": "admin"
+            },
+            {
+              "id": "password",
+              "type": "password",
+              "label": {
+                "en": "Password",
+                "nl": "Wachtwoord"
+              },
+              "value": ""
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Heating circuits",
+            "nl": "Verwarmingskringen"
+          },
+          "children": [
+            {
+              "id": "circuit1_name",
+              "type": "text",
+              "label": {
+                "en": "Name of circuit 1",
+                "nl": "Naam kring 1"
+              },
+              "hint": {
+                "en": "For example Radiators. Leave empty to use the name Circuit 1.",
+                "nl": "Bijvoorbeeld Radiatoren. Laat leeg om de naam Kring 1 te gebruiken."
+              },
+              "value": ""
+            },
+            {
+              "id": "circuit2_name",
+              "type": "text",
+              "label": {
+                "en": "Name of circuit 2",
+                "nl": "Naam kring 2"
+              },
+              "hint": {
+                "en": "For example Floor heating. Leave empty to use the name Circuit 2. Only used when the boiler has a second circuit.",
+                "nl": "Bijvoorbeeld Vloerverwarming. Laat leeg om de naam Kring 2 te gebruiken. Alleen van toepassing als de ketel een tweede kring heeft."
+              },
+              "value": ""
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Polling",
+            "nl": "Uitlezen"
+          },
+          "children": [
+            {
+              "id": "interval",
+              "type": "number",
+              "label": {
+                "en": "Refresh interval",
+                "nl": "Vernieuwingsinterval"
+              },
+              "hint": {
+                "en": "Fast values (burner, boiler, flow and hot water temperature) use this interval. Other values are read half as often, daily totals every 10 minutes. The boiler web server is small: keep this at 60 seconds or more.",
+                "nl": "Snelle waarden (brander, ketel-, aanvoer- en warmwatertemperatuur) gebruiken dit interval. Andere waarden worden half zo vaak gelezen, dagtotalen om de 10 minuten. De webserver van de ketel is klein: hou dit op 60 seconden of meer."
+              },
+              "value": 60,
+              "min": 30,
+              "max": 3600,
+              "units": {
+                "en": "s",
+                "nl": "s"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Changes on the boiler",
+            "nl": "Wijzigingen op de ketel"
+          },
+          "children": [
+            {
+              "id": "allow_write",
+              "type": "checkbox",
+              "label": {
+                "en": "Allow changes on the boiler",
+                "nl": "Wijzigingen op de ketel toestaan"
+              },
+              "hint": {
+                "en": "When off, the app only reads the measurements. When on, it also reads the settings of the boiler (modes, room temperatures) and you can change them from Homey: mode of the heating circuits, system operating mode and room temperatures (comfort, normal, reduced). Every change is read back from the boiler to confirm it, and one setting can be changed once a minute.",
+                "nl": "Uit: de app leest alleen de metingen. Aan: de app leest ook de instellingen van de ketel (modi, kamertemperaturen) en je kunt ze vanuit Homey wijzigen: modus van de verwarmingskringen, bedrijfsmode van het systeem en kamertemperaturen (comfort, normaal, verlaagd). Elke wijziging wordt teruggelezen uit de ketel ter bevestiging, en een instelling kan één keer per minuut gewijzigd worden."
+              },
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "name": {
+        "en": "Heating circuit (thermostat)",
+        "nl": "Verwarmingskring (thermostaat)"
+      },
+      "class": "thermostat",
+      "connectivity": [
+        "lan"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "icon": "/drivers/circuit/assets/icon.svg",
+      "images": {
+        "small": "/drivers/circuit/assets/images/small.png",
+        "large": "/drivers/circuit/assets/images/large.png",
+        "xlarge": "/drivers/circuit/assets/images/xlarge.png"
+      },
+      "capabilities": [
+        "target_temperature",
+        "measure_temperature",
+        "heating_mode_set"
+      ],
+      "capabilitiesOptions": {
+        "target_temperature": {
+          "min": 5,
+          "max": 30,
+          "step": 0.5
+        }
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Room temperature",
+            "nl": "Kamertemperatuur"
+          },
+          "children": [
+            {
+              "id": "sensor_name",
+              "type": "text",
+              "label": {
+                "en": "Temperature sensor in Homey",
+                "nl": "Temperatuursensor in Homey"
+              },
+              "hint": {
+                "en": "Name of the Homey device that measures the room temperature of this circuit, exactly as shown in Homey (for example Living room temperature). Leave empty to use the flow action instead.",
+                "nl": "Naam van het Homey-apparaat dat de kamertemperatuur van deze kring meet, zoals getoond in Homey (bijvoorbeeld Woonkamer temperatuur). Laat leeg om in plaats daarvan de flow-actie te gebruiken."
+              },
+              "value": ""
+            },
+            {
+              "id": "sensor_status",
+              "type": "label",
+              "label": {
+                "en": "Linked sensor",
+                "nl": "Gekoppelde sensor"
+              },
+              "value": "-"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flow": {
+    "actions": [
+      {
+        "id": "set_room_temperature",
+        "title": {
+          "en": "Set measured room temperature",
+          "nl": "Gemeten kamertemperatuur doorgeven"
+        },
+        "titleFormatted": {
+          "en": "Set measured room temperature to [[temperature]]",
+          "nl": "Gemeten kamertemperatuur doorgeven: [[temperature]]"
+        },
+        "hint": {
+          "en": "Passes the temperature of a room sensor to the thermostat of this heating circuit (the boiler itself does not report the room temperature here).",
+          "nl": "Geeft de temperatuur van een kamersensor door aan de thermostaat van deze verwarmingskring (de ketel meldt hier zelf geen kamertemperatuur)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=circuit"
+          },
+          {
+            "type": "number",
+            "name": "temperature",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "placeholder": {
+              "en": "20.5",
+              "nl": "20,5"
+            },
+            "min": -30,
+            "max": 60,
+            "step": 0.1
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "unknown": "Unknown (code {{code}})",
+  "errors": {
+    "auth": "Wrong user name or password. Check the device settings.",
+    "unreachable": "Boiler not reachable. Check the IP address and the network.",
+    "write_disabled": "Changes are switched off. Enable \"Allow changes on the boiler\" in the device settings.",
+    "write_invalid": "Invalid value.",
+    "write_rejected": "The boiler refused this change.",
+    "write_not_confirmed": "The boiler did not accept the change.",
+    "write_too_fast": "Changed too quickly in a row. Wait a minute.",
+    "no_active_preset": "The controller is not using a comfort, normal or reduced temperature right now, so there is nothing to change."
+  },
+  "pair": {
+    "title": "Connect to the boiler",
+    "intro": "Enter the local IP address of the system unit (WEM-SG) of your Weishaupt boiler. The app talks to the boiler directly, without the WEM portal.",
+    "host": "IP address of the boiler",
+    "host_hint": "Tip: give the boiler a fixed IP address in your router, otherwise the address may change.",
+    "username": "User name",
+    "password": "Password",
+    "connect": "Connect",
+    "errors": {
+      "no_host": "Enter the IP address of the boiler.",
+      "auth": "Wrong user name or password.",
+      "unreachable": "Could not connect to the boiler ({{detail}}). Check the IP address and that the JSON interface is enabled in the boiler menu.",
+      "not_connected": "Not connected to the boiler yet."
+    }
+  },
+  "burner": {
+    "0": "Burner off",
+    "1": "Pre-purge",
+    "2": "Burner on: controlled operation",
+    "3": "Burner on: regulated operation",
+    "4": "Post-purge"
+  },
+  "wtc_phase": {
+    "0": "Normal operation",
+    "10": "Pump overrun",
+    "15": "Burner cycling lock (heating)",
+    "20": "Minimum heating output lock",
+    "24": "Gas valve adaptation running",
+    "25": "Delayed heating operation",
+    "30": "Soft start hot water",
+    "35": "Remote control: output limited",
+    "40": "Flow/flue gas spread",
+    "45": "Flow/return spread",
+    "50": "Flue gas temperature limiting",
+    "55": "Remote control: shutdown",
+    "60": "Shutdown: minimum circulation",
+    "70": "SCOT calibration running"
+  },
+  "mode": {
+    "1": "System standby",
+    "2": "System summer",
+    "3": "Screed: functional heating",
+    "4": "Screed: ready-for-covering heating",
+    "5": "Holiday",
+    "6": "Time program 1",
+    "7": "Time program 2",
+    "8": "Time program 3",
+    "9": "Summer",
+    "10": "Reduced",
+    "11": "Normal",
+    "12": "Comfort",
+    "13": "Standby"
+  },
+  "fault": {
+    "none": "No fault",
+    "active": "{{kind}} {{number}} (module {{module}})",
+    "kind": {
+      "1": "Fault",
+      "2": "Warning",
+      "3": "Info"
+    },
+    "known": {
+      "3_1": "Maintenance due"
+    }
+  },
+  "circuit": {
+    "default1": "Circuit 1",
+    "default2": "Circuit 2"
+  },
+  "titles": {
+    "flow": "Flow temperature {{circuit}}",
+    "flow_target": "Flow set point {{circuit}}",
+    "mode": "Current mode {{circuit}}",
+    "mode_set": "Set mode {{circuit}}",
+    "room_comfort": "Room temperature comfort {{circuit}}",
+    "room_normal": "Room temperature normal {{circuit}}",
+    "room_reduced": "Room temperature reduced {{circuit}}",
+    "setpoint": "Current room set point {{circuit}}",
+    "status": "Status {{circuit}}"
+  },
+  "status": {
+    "1": "Room frost protection",
+    "2": "System frost protection",
+    "16": "Input H1: sensor",
+    "17": "Input H1: comfort",
+    "18": "Input H1: normal",
+    "19": "Input H1: reduced",
+    "20": "Input H1: standby",
+    "21": "Input H1: emergency off",
+    "24": "Party",
+    "32": "Optimisation",
+    "33": "Level raise",
+    "48": "External emergency load",
+    "49": "External surplus",
+    "50": "External heating demand",
+    "51": "Hot water priority",
+    "64": "Summer operation",
+    "65": "Heating limit room",
+    "66": "Heating limit flow",
+    "67": "Room thermostat",
+    "80": "Comfort",
+    "81": "Normal",
+    "82": "Reduced",
+    "83": "Frost",
+    "84": "Frost protection active"
+  },
+  "sensor": {
+    "not_set": "No sensor set",
+    "not_found": "No temperature sensor named \"{{name}}\" found",
+    "no_access": "No access to the Homey devices (check the app permissions)"
+  }
+}

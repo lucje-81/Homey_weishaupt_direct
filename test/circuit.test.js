@@ -1,0 +1,208 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const Homey = require('./mock-homey'); // must come first
+const { FakeBoiler } = require('./fake-boiler');
+const appJson = require('../app.json');
+const { REGISTERS } = require('../lib/registers');
+const WtcDevice = require('../drivers/wtc/device');
+const CircuitDevice = require('../drivers/circuit/device');
+const CircuitDriver = require('../drivers/circuit/driver');
+
+const CAPS = appJson.drivers.find(d => d.id === 'wtc').capabilities;
+const CIRCUIT_CAPS = appJson.drivers.find(d => d.id === 'circuit').capabilities;
+
+async function setup({ capabilities = CAPS, status = 81, status2 = 82 } = {}) {
+  Homey.registry.wtc.length = 0;
+  Homey.registry.circuit.length = 0;
+  const boiler = await new FakeBoiler().start();
+  boiler.overrides['010200257e05000100'] = `020200257e050001${status.toString(16)}`;
+  boiler.overrides['010201257e05000100'] = `020201257e050001${status2.toString(16)}`;
+  boiler.overrides['010200255802000200'] = '020200255802000200d2'; // 21.0
+  boiler.overrides['010201255802000200'] = '020201255802000200c8'; // 20.0
+
+  const main = Homey.Device.create(WtcDevice, {
+    capabilities,
+    data: { id: 'mac-1' },
+    settings: { host: '127.0.0.1', username: 'admin', password: 'secret', interval: 60, allow_write: true, circuit1_name: 'Radiatoren', circuit2_name: 'Vloer' }
+  });
+  Homey.registry.wtc.push(main);
+  await main.onInit();
+  main._client.port = boiler.port;
+  main._client.gapMs = 0;
+  main._client.timeoutMs = 500;
+
+  const circuits = [];
+  for (const index of [1, 2]) {
+    const c = Homey.Device.create(CircuitDevice, {
+      capabilities: CIRCUIT_CAPS,
+      data: { id: `mac-1-c${index}`, parent: 'mac-1', circuit: index },
+      settings: {}
+    });
+    Homey.registry.circuit.push(c);
+    await c.onInit();
+    circuits.push(c);
+  }
+  return { boiler, main, circuits, stop: async () => { await main.onUninit(); await boiler.stop(); } };
+}
+
+test('the thermostat of each circuit shows the room set point that the controller applies', async () => {
+  const { main, circuits, stop } = await setup();
+  try {
+    await main._poll(); // pushes the values to the thermostat devices
+    assert.equal(circuits[0].getCapabilityValue('target_temperature'), 21);
+    assert.equal(circuits[1].getCapabilityValue('target_temperature'), 20);
+    assert.equal(circuits[0].getCapabilityValue('heating_mode_set'), main.getCapabilityValue('heating_mode_set'));
+    assert.equal(main.getCapabilityValue('heating_status'), 'Normal');
+    assert.equal(main.getCapabilityValue('heating_status2'), 'Reduced');
+  } finally { await stop(); }
+});
+
+test('the slider changes the temperature that is active now: normal -> normal register, reduced -> reduced register', async () => {
+  const { boiler, main, circuits, stop } = await setup();
+  try {
+    await main._poll();
+    await circuits[0].userSets('target_temperature', 21.5);
+    await circuits[1].userSets('target_temperature', 17);
+    assert.deepEqual(boiler.writes, [
+      '030200253a02000200d7', // circuit 1, status 81 (normal): 21.5 C
+      '0302012539020002 00aa'.replace(' ', '') // circuit 2, status 82 (reduced): 17.0 C
+    ]);
+    assert.equal(main.getCapabilityValue('target_temperature.normal'), 21.5);
+    assert.equal(main.getCapabilityValue('target_temperature.reduced2'), 17);
+  } finally { await stop(); }
+});
+
+test('comfort status writes the comfort register', async () => {
+  const { boiler, main, circuits, stop } = await setup({ status: 80 });
+  try {
+    await main._poll();
+    await circuits[0].userSets('target_temperature', 22);
+    assert.deepEqual(boiler.writes, ['030200253b02000200dc']);
+  } finally { await stop(); }
+});
+
+test('no comfort/normal/reduced active (e.g. frost protection): nothing is written', async () => {
+  const { boiler, main, circuits, stop } = await setup({ status: 84 });
+  try {
+    await main._poll();
+    await assert.rejects(circuits[0].userSets('target_temperature', 22), /nothing to change/);
+    assert.equal(boiler.writes.length, 0);
+  } finally { await stop(); }
+});
+
+test('the thermostat refuses to change while "allow changes" is off', async () => {
+  const { boiler, main, circuits, stop } = await setup();
+  try {
+    await main._poll();
+    main._settings.allow_write = false;
+    await assert.rejects(circuits[0].userSets('target_temperature', 22), /Allow changes/);
+    assert.equal(boiler.writes.length, 0);
+  } finally { await stop(); }
+});
+
+test('the mode picker of a circuit writes the circuit mode', async () => {
+  const { boiler, main, circuits, stop } = await setup();
+  try {
+    await main._poll();
+    await circuits[1].userSets('heating_mode_set', 'comfort');
+    assert.deepEqual(boiler.writes, ['030201253302000106']);
+    assert.equal(circuits[1].getCapabilityValue('heating_mode_set'), 'comfort');
+  } finally { await stop(); }
+});
+
+test('flow action: the measured temperature of a sensor is shown on the thermostat', async () => {
+  const { circuits, stop } = await setup();
+  try {
+    await circuits[0].setMeasuredTemperature(20.46);
+    assert.equal(circuits[0].getCapabilityValue('measure_temperature'), 20.5);
+    await assert.rejects(circuits[0].setMeasuredTemperature('abc'));
+    await assert.rejects(circuits[0].setMeasuredTemperature(99));
+    assert.equal(circuits[0].getCapabilityValue('measure_temperature'), 20.5);
+  } finally { await stop(); }
+});
+
+test('the flow action card is wired to the device of the circuit', async () => {
+  const driver = new CircuitDriver();
+  driver.homey = new Homey.MockHomey();
+  await driver.onInit();
+  const calls = [];
+  await Homey.flowListeners.set_room_temperature({ device: { setMeasuredTemperature: v => calls.push(v) }, temperature: 19.5 });
+  assert.deepEqual(calls, [19.5]);
+});
+
+test('pairing the circuits: one per heating circuit of every boiler, named after the circuit', async () => {
+  const { stop } = await setup();
+  try {
+    const driver = new CircuitDriver();
+    driver.homey = new Homey.MockHomey();
+    const list = await driver.onPairListDevices();
+    assert.deepEqual(list.map(d => d.name), ['Radiatoren', 'Vloer']);
+    assert.deepEqual(list.map(d => d.data), [
+      { id: 'mac-1-c1', parent: 'mac-1', circuit: 1 },
+      { id: 'mac-1-c2', parent: 'mac-1', circuit: 2 }
+    ]);
+  } finally { await stop(); }
+
+  const CIRCUIT2 = require('../lib/registers').CIRCUIT2_CAPABILITIES;
+  const one = await setup({ capabilities: CAPS.filter(c => !CIRCUIT2.includes(c)) });
+  try {
+    const driver = new CircuitDriver();
+    driver.homey = new Homey.MockHomey();
+    assert.equal((await driver.onPairListDevices()).length, 1);
+  } finally { await one.stop(); }
+});
+
+test('a thermostat whose boiler device is gone becomes unavailable', async () => {
+  const { circuits, stop } = await setup();
+  try {
+    Homey.registry.wtc.length = 0;
+    circuits[0].refreshFromMain();
+    assert.equal(circuits[0].getAvailable(), false);
+  } finally { await stop(); }
+});
+
+test('new registers: set point and status decode; every thermostat capability exists in app.json', () => {
+  assert.ok(REGISTERS.find(r => r.id === 'room_setpoint'));
+  const tCaps = new Set([...appJson.drivers.find(d => d.id === 'circuit').capabilities]);
+  for (const c of tCaps) assert.ok(['target_temperature', 'measure_temperature', 'heating_mode_set'].includes(c) || appJson.capabilities[c], c);
+});
+
+test('status without value (255): the actual mode, or else the one matching preset, decides what the slider changes', async () => {
+  // mode "Comfort" (12) known
+  const a = await setup({ status2: 255 });
+  try {
+    a.boiler.overrides['010201257e04000100'] = '020201257e0400010c';
+    await a.main._poll();
+    assert.equal(a.main.getCapabilityValue('heating_status2'), null, 'no "unknown (code 255)" text');
+    await a.circuits[1].userSets('target_temperature', 21);
+    assert.deepEqual(a.boiler.writes, ['030201253b02000200d2']);
+  } finally { await a.stop(); }
+
+  // mode is a time program (no preset), but the set point equals only the reduced temperature
+  const b = await setup({ status2: 255 });
+  try {
+    b.boiler.overrides['010201257e04000100'] = '020201257e04000106';
+    b.boiler.overrides['010201253b02000200'] = '020201253b02000200dc'; // comfort 22
+    b.boiler.overrides['010201253a02000200'] = '020201253a02000200d2'; // normal 21
+    b.boiler.overrides['010201253902000200'] = '020201253902000200c8'; // reduced 20 = set point 20
+    await b.main._poll();
+    delete b.boiler.overrides['010201253902000200']; // from now on the fake boiler stores what is written
+    await b.circuits[1].userSets('target_temperature', 19.5);
+    assert.deepEqual(b.boiler.writes, ['0302012539020002 00c3'.replace(' ', '')]);
+  } finally { await b.stop(); }
+
+  // ambiguous: set point equals two presets -> nothing is guessed
+  const c = await setup({ status2: 255 });
+  try {
+    c.boiler.overrides['010201257e04000100'] = '020201257e04000106';
+    c.boiler.overrides['010201253b02000200'] = '020201253b02000200c8';
+    c.boiler.overrides['010201253a02000200'] = '020201253a02000200c8';
+    c.boiler.overrides['010201253902000200'] = '020201253902000200aa';
+    await c.main._poll();
+    await assert.rejects(c.circuits[1].userSets('target_temperature', 19.5), /nothing to change/);
+    assert.equal(c.boiler.writes.length, 0);
+  } finally { await c.stop(); }
+});

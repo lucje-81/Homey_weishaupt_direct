@@ -1,0 +1,107 @@
+# Weishaupt WTC (lokaal) – Homey-app
+
+Leest een **Weishaupt WTC-gasketel** (WTC-GW / WTC-GB 15/25/32-B …) rechtstreeks via het lokale netwerk uit,
+**zonder WEM-portaal**. Alleen lezen: de app stuurt de ketel niet aan.
+
+Niet verbonden met of goedgekeurd door Weishaupt. Het protocol (`/ajax/CanApiJson.json`) is door de community
+in kaart gebracht, zie de bronnen onderaan. Gebruik op eigen risico.
+
+## Wat je krijgt
+
+| Waarde | Bron (MI/OX) |
+|---|---|
+| Brander aan/uit + branderfase | 07 / 2541 |
+| Ketelwatertemperatuur | 07 / 2532 |
+| Aanvoertemperatuur verwarming, kring 1 (ist / soll) + modus | 02 (MX 00) / 2507, 2559, 257e |
+| Idem voor **kring 2** (alleen als de ketel die heeft) | 02 (MX 01) / 2507, 2559, 257e |
+| Warmwatertemperatuur (ist / soll) | 03 / 2529, 252c |
+| Buitentemperatuur | 01 / 26b1 |
+| Warmtevermogen (W), debiet (l/h), installatiedruk (bar) | 09 / 2631, 2613, 2614 |
+| Bedrijfsfase ketel | 09 / 2639 |
+| Storing (alarm alleen bij een echte storing; waarschuwingen/info alleen als tekst) | 01 / 263f |
+| Warmte gisteren (totaal / verwarming / warm water) | 09 / 2628, 2626, 2627 |
+
+Niet elke installatie levert elke waarde. Geeft de ketel drie keer een foutmelding op een register,
+dan wordt dat register niet meer opgevraagd en toont Homey er geen waarde voor.
+Homey maakt voor elke waarde automatisch flow-kaarten (bv. "brander gaat aan", "druk is lager dan …").
+
+## Twee verwarmingskringen
+
+Bij het koppelen controleert de app of de ketel een tweede kring doorgeeft. Zo ja, dan krijg je aanvoertemperatuur,
+aanvoersetpunt en modus voor beide kringen. Geef de kringen in de apparaatinstellingen een eigen naam
+(bv. *Radiatoren* en *Vloerverwarming*); die naam komt in de titels van de waarden.
+Welke kring welke is, zie je op het ketelscherm of in de WEM-instellingen.
+Heb je versie 1.0 al toegevoegd, verwijder dan het apparaat en voeg het opnieuw toe om kring 2 te krijgen.
+
+## Vereisten
+
+* **Homey Pro** of **Homey Self-Hosted Server** (de app praat met het lokale netwerk; Homey Cloud en Bridge kunnen dat niet).
+  Op een Self-Hosted Server moet die het IP-adres van de ketel kunnen bereiken (Docker: `--network host`, in een VM: bridged netwerk).
+* **Node.js 24 of hoger** op de computer waarvan je installeert (voor de Homey CLI).
+* In het ketelmenu staat de **JSON-interface aan** (Fachmann → Inbetriebnahme → Netzwerk) en het **WEM-portaal uit**.
+* Een **vast IP-adres** voor de ketel (DHCP-reservering in je router).
+
+## Installeren
+
+```
+npm install -g homey
+homey login          # kies daarna je Homey (Pro of Self-Hosted Server); wisselen kan met: homey select
+cd weishaupt-wtc
+homey app run        # testen, met logs (stopt als je het venster sluit)
+homey app install    # blijvend op je Homey installeren
+```
+
+Start `homey app run` een lokale Docker-container in plaats van de app op je Homey te zetten, probeer dan
+`homey app run --remote` (zie `homey app run --help`).
+
+Daarna: *Apparaten → + → Weishaupt WTC (lokaal)*, vul IP-adres, gebruikersnaam en wachtwoord van de
+webinterface van de ketel in.
+
+## Instellingen en belasting van de ketel
+
+De ingebouwde webserver van de ketel is klein; een forumgebruiker meldt dat regelmatig pollen hem deed vastlopen.
+De app is daarom voorzichtig:
+
+* één verzoek tegelijk, minstens 300 ms tussen verzoeken, maximaal 5 waarden per verzoek;
+* *snelle* waarden (brander, ketel-, aanvoer- en warmwatertemperatuur) elke **60 s** (instelbaar, minimum 30 s),
+  de overige waarden half zo vaak, dagtotalen elke 10 minuten;
+* bij fouten steeds langer wachten (tot 10 min); na 3 mislukte pogingen staat het apparaat op "niet beschikbaar"
+  en herstelt het vanzelf.
+
+## Sturen (vanaf versie 1.2.0)
+
+Standaard leest de app alleen de metingen. Zet in de apparaatinstellingen **Wijzigingen op de ketel toestaan** aan om te sturen:
+
+- **Modus instellen kring 1 / kring 2**: Standby, Tijdprogramma 1/2/3, Zomer, Comfort, Normaal, Verlaagd.
+- **Bedrijfsmode systeem**: Standby, Zomer, Automatisch.
+- **Kamertemperatuur comfort / normaal / verlaagd** per kring (5–30 °C, stappen van 0,5 °C).
+
+Elke wijziging wordt gecontroleerd: na het schrijven leest de app de waarde terug uit de ketel en toont enkel wat de ketel zelf meldt. Neemt de ketel de wijziging niet over, dan krijg je een foutmelding. Dezelfde instelling kan maximaal één keer per minuut worden gewijzigd. De instellingen (modi, kamertemperaturen) worden alleen uitgelezen als deze optie aanstaat. Geeft de ketel antwoorden die bij andere vragen horen (een vastgelopen WEM), dan toont de app die niet, wacht hij langer en schrijft hij niets. De acties zijn ook beschikbaar in flows.
+
+Let op: Standby (kring of systeem) schakelt de verwarming uit. Laat flows de instellingen niet in een snelle lus wijzigen: de regelaar bewaart ze in geheugen met beperkt aantal schrijfcycli.
+
+## Thermostaat per kring (vanaf versie 1.3.0)
+
+Naast het hoofdapparaat kun je per verwarmingskring een thermostaat toevoegen (Apparaat toevoegen → Weishaupt WTC → Verwarmingskring). Daar hoeft niets voor ingevuld te worden; de thermostaten gebruiken de verbinding van het hoofdapparaat.
+
+- **Ingestelde temperatuur**: de kamersetpoint die de regelaar nu toepast. Verschuif je de schuif, dan wordt de temperatuur gewijzigd die op dat moment actief is (Comfort, Normaal of Verlaagd, volgens "Status Heizkreis"). Is er geen van die drie actief (bijvoorbeeld vorstbescherming of zomerbedrijf), dan gebeurt er niets en krijg je een melding. Wijzigen vraagt dat "Wijzigingen op de ketel toestaan" aanstaat.
+- **Modus**: dezelfde kiezer als op het hoofdapparaat.
+- **Gemeten temperatuur**: de ketel meldt die niet via de gedocumenteerde registers. Vul in de instellingen van de thermostaat bij **Temperatuursensor in Homey** de naam in van het Homey-apparaat dat de kamertemperatuur meet (zoals getoond in Homey, eventueel met de zone ervoor). De thermostaat volgt die sensor dan zelf. Onder "Gekoppelde sensor" zie je welk apparaat gevonden is. Daarvoor vraagt de app toestemming om apparaten te lezen (`homey:manager:api`). Alternatief zonder naam: de flow-actie **Gemeten kamertemperatuur doorgeven**.
+
+## Beperkingen
+
+* Alleen lezen. De tabel kent ook schrijfopdrachten (bv. warmwater-push), die zijn bewust niet ingebouwd.
+* De ketel gebruikt HTTP Basic-authenticatie zonder versleuteling. Hou hem in je eigen netwerk.
+* Het storingsregister is gecontroleerd op één echt antwoord (een infomelding); een echte storing of waarschuwing is niet getest.
+* Niet getest op een echte Homey; wel op een nagebootste ketel met de voorbeeldtelegrammen uit de tabel (`npm test`).
+
+## Een waarde toevoegen
+
+1. Voeg een regel toe aan `lib/registers.js` (MI, MX, OX, OS, VS uit de tabel en hoe de waarde omgezet wordt).
+2. Voeg de capability toe aan `app.json` (driver `capabilities`, eventueel een titel in `capabilitiesOptions`).
+3. `npm test` controleert of beide overeenkomen en of het verzoek in de tabel voorkomt.
+
+## Bronnen
+
+* Community-tabel "Weishaupt CAPI CanApiJson table": https://github.com/BorgNumberOne/Weishaupt_CanApiJson
+* Uitleg van het protocol: https://community.home-assistant.io/t/weishaupt-wtc-weishaupt-capi-vg-canapijson/997400

@@ -1,0 +1,63 @@
+<style>
+  .wtc-form { display: flex; flex-direction: column; gap: 14px; }
+  .wtc-form label { font-weight: 600; display: block; margin-bottom: 4px; }
+  .wtc-form input { width: 100%; box-sizing: border-box; }
+  .wtc-hint { font-size: 0.85em; opacity: 0.7; margin: 2px 0 0 0; }
+  #wtc-error { color: #d93025; min-height: 1.4em; margin: 0; }
+</style>
+
+<div class="wtc-form">
+  <p id="wtc-intro"></p>
+
+  <div>
+    <label for="wtc-host" id="wtc-host-label"></label>
+    <input class="hy-input" id="wtc-host" type="text" placeholder="192.168.1.50" autocomplete="off" />
+    <p class="wtc-hint" id="wtc-host-hint"></p>
+  </div>
+
+  <div>
+    <label for="wtc-user" id="wtc-user-label"></label>
+    <input class="hy-input" id="wtc-user" type="text" value="admin" autocomplete="off" />
+  </div>
+
+  <div>
+    <label for="wtc-pass" id="wtc-pass-label"></label>
+    <input class="hy-input" id="wtc-pass" type="password" autocomplete="off" />
+  </div>
+
+  <p id="wtc-error"></p>
+
+  <button class="hy-button-primary" id="wtc-connect"></button>
+</div>
+
+<script type="application/javascript">
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+
+    Homey.setTitle(Homey.__('pair.title'));
+    $('wtc-intro').textContent = Homey.__('pair.intro');
+    $('wtc-host-label').textContent = Homey.__('pair.host');
+    $('wtc-host-hint').textContent = Homey.__('pair.host_hint');
+    $('wtc-user-label').textContent = Homey.__('pair.username');
+    $('wtc-pass-label').textContent = Homey.__('pair.password');
+    $('wtc-connect').textContent = Homey.__('pair.connect');
+
+    $('wtc-connect').addEventListener('click', function () {
+      $('wtc-error').textContent = '';
+      Homey.showLoadingOverlay();
+      Homey.emit('connect', {
+        host: $('wtc-host').value,
+        username: $('wtc-user').value,
+        password: $('wtc-pass').value
+      })
+        .then(function () {
+          Homey.hideLoadingOverlay();
+          Homey.nextView();
+        })
+        .catch(function (err) {
+          Homey.hideLoadingOverlay();
+          $('wtc-error').textContent = (err && err.message) ? err.message : String(err);
+        });
+    });
+  })();
+</script>
