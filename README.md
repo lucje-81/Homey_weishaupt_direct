@@ -1,7 +1,9 @@
 # Weishaupt WTC (lokaal) – Homey-app
 
 Leest een **Weishaupt WTC-gasketel** (WTC-GW / WTC-GB 15/25/32-B …) rechtstreeks via het lokale netwerk uit,
-**zonder WEM-portaal**. Alleen lezen: de app stuurt de ketel niet aan.
+**zonder WEM-portaal**, en kan ook instellingen wijzigen: de modus per verwarmingskring, de bedrijfsmode van het
+systeem en de kamertemperaturen (comfort, normaal, verlaagd). Sturen staat standaard uit en moet je zelf aanzetten,
+zie "Sturen".
 
 Niet verbonden met of goedgekeurd door Weishaupt. Het protocol (`/ajax/CanApiJson.json`) is door de community
 in kaart gebracht, zie de bronnen onderaan. Gebruik op eigen risico.
@@ -18,7 +20,7 @@ in kaart gebracht, zie de bronnen onderaan. Gebruik op eigen risico.
 | Buitentemperatuur | 01 / 26b1 |
 | Warmtevermogen (W), debiet (l/h), installatiedruk (bar) | 09 / 2631, 2613, 2614 |
 | Bedrijfsfase ketel | 09 / 2639 |
-| Storing (alarm alleen bij een echte storing; waarschuwingen/info alleen als tekst) | 01 / 263f |
+| Storing (alarm alleen bij een echte storing; waarschuwingen/info alleen als tekst; "Info 1" = Onderhoud nodig) | 01 / 263f |
 | Warmte gisteren (totaal / verwarming / warm water) | 09 / 2628, 2626, 2627 |
 
 Niet elke installatie levert elke waarde. Geeft de ketel drie keer een foutmelding op een register,
@@ -90,10 +92,10 @@ Naast het hoofdapparaat kun je per verwarmingskring een thermostaat toevoegen (A
 
 ## Beperkingen
 
-* Alleen lezen. De tabel kent ook schrijfopdrachten (bv. warmwater-push), die zijn bewust niet ingebouwd.
+* Sturen is beperkt tot de modus per kring, de bedrijfsmode van het systeem en de kamertemperaturen (comfort, normaal, verlaagd). De tabel kent ook andere schrijfopdrachten (bv. warmwater-push); die zijn bewust niet ingebouwd.
 * De ketel gebruikt HTTP Basic-authenticatie zonder versleuteling. Hou hem in je eigen netwerk.
 * Het storingsregister is gecontroleerd op één echt antwoord (een infomelding); een echte storing of waarschuwing is niet getest.
-* Niet getest op een echte Homey; wel op een nagebootste ketel met de voorbeeldtelegrammen uit de tabel (`npm test`).
+* Getest op een Homey Pro met een WTC-GW 25-B met twee kringen (radiatoren en vloerverwarming), en op een nagebootste ketel met de voorbeeldtelegrammen uit de tabel (`npm test`). Andere uitvoeringen zijn niet getest.
 
 ## Protocol en zelf testen
 
@@ -189,3 +191,7 @@ Nog niet gedocumenteerd, en dus niet in de app: de gemeten kamertemperatuur van 
 
 * Community-tabel "Weishaupt CAPI CanApiJson table": https://github.com/BorgNumberOne/Weishaupt_CanApiJson
 * Uitleg van het protocol: https://community.home-assistant.io/t/weishaupt-wtc-weishaupt-capi-vg-canapijson/997400
+
+## Licentie
+
+MIT, zie [LICENSE](LICENSE).
