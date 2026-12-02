@@ -246,15 +246,15 @@ test('humidity of the room device: shown on the boiler device; the thermostat ge
   } finally { await stop(); }
 });
 
-test('the three room temperatures are sliders, shown at the same time next to the measured room temperature', async () => {
+test('the three room temperatures use the dial again (not the slider of 1.5.3); the widget shows them all at once', async () => {
   const { main, stop } = await setup();
   try {
     await main._poll();
     for (const x of ['comfort', 'normal', 'reduced']) {
-      assert.equal(main.getCapabilityOptions(`target_temperature.${x}`).uiComponent, 'slider', x);
-      assert.equal(main.getCapabilityOptions(`target_temperature.${x}2`).uiComponent, 'slider', `${x}2`);
+      assert.equal(main.getCapabilityOptions(`target_temperature.${x}`).uiComponent, 'thermostat', x);
+      assert.equal(main.getCapabilityOptions(`target_temperature.${x}2`).uiComponent, 'thermostat', `${x}2`);
       assert.equal(main.getCapabilityOptions(`target_temperature.${x}`).max, 30);
-      assert.equal(appJson.drivers.find(d => d.id === 'wtc').capabilitiesOptions[`target_temperature.${x}`].uiComponent, 'slider');
+      assert.equal(appJson.drivers.find(d => d.id === 'wtc').capabilitiesOptions[`target_temperature.${x}`].uiComponent, 'thermostat');
     }
     assert.equal(main.getCapabilityValue('measure_temperature.room'), 22.4);
   } finally { await stop(); }

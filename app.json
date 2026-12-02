@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -507,7 +507,7 @@
           "min": 5,
           "max": 30,
           "step": 0.5,
-          "uiComponent": "slider"
+          "uiComponent": "thermostat"
         },
         "target_temperature.normal": {
           "title": {
@@ -517,7 +517,7 @@
           "min": 5,
           "max": 30,
           "step": 0.5,
-          "uiComponent": "slider"
+          "uiComponent": "thermostat"
         },
         "target_temperature.reduced": {
           "title": {
@@ -527,7 +527,7 @@
           "min": 5,
           "max": 30,
           "step": 0.5,
-          "uiComponent": "slider"
+          "uiComponent": "thermostat"
         },
         "target_temperature.comfort2": {
           "title": {
@@ -537,7 +537,7 @@
           "min": 5,
           "max": 30,
           "step": 0.5,
-          "uiComponent": "slider"
+          "uiComponent": "thermostat"
         },
         "target_temperature.normal2": {
           "title": {
@@ -547,7 +547,7 @@
           "min": 5,
           "max": 30,
           "step": 0.5,
-          "uiComponent": "slider"
+          "uiComponent": "thermostat"
         },
         "target_temperature.reduced2": {
           "title": {
@@ -557,7 +557,7 @@
           "min": 5,
           "max": 30,
           "step": 0.5,
-          "uiComponent": "slider"
+          "uiComponent": "thermostat"
         },
         "measure_temperature.setpoint": {
           "title": {

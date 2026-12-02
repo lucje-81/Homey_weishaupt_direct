@@ -105,8 +105,8 @@ class WtcDevice extends Homey.Device {
         // capability also returns definition fields that Homey rejects as options ("Invalid Capability").
         const options = { title: this._t(key, { circuit }) };
         if (capability.startsWith('target_temperature.')) {
-          // sliders: the three room temperatures are all visible at the same time (a dial shows only one)
-          Object.assign(options, TARGET_TEMPERATURE_OPTIONS, { uiComponent: 'slider' });
+          // the dial (one room temperature at a time, chosen in the drop-down); explicit, so that an earlier 'slider' is undone
+          Object.assign(options, TARGET_TEMPERATURE_OPTIONS, { uiComponent: 'thermostat' });
           try {
             await this.setCapabilityOptions(capability, options);
           } catch (err) {
