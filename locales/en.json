@@ -87,6 +87,7 @@
     "room_comfort": "Room temperature comfort {{circuit}}",
     "room_normal": "Room temperature normal {{circuit}}",
     "room_reduced": "Room temperature reduced {{circuit}}",
+    "room": "Room temperature {{circuit}} (boiler)",
     "setpoint": "Current room set point {{circuit}}",
     "status": "Status {{circuit}}"
   },

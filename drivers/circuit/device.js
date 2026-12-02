@@ -90,9 +90,11 @@ class CircuitDevice extends Homey.Device {
     if (!this.getAvailable()) this.setAvailable().catch(this.error);
     if (typeof view.setpoint === 'number') this.setCapabilityValue('target_temperature', view.setpoint).catch(this.error);
     if (view.mode) this.setCapabilityValue('heating_mode_set', view.mode).catch(this.error);
+    // the room temperature measured by the boiler's room device; a linked Homey sensor takes priority
+    if (!this._linked && typeof view.room === 'number') this.setCapabilityValue('measure_temperature', view.room).catch(this.error);
   }
 
-  /** The measured room temperature (from a sensor in Homey, via the flow action or the linked sensor). */
+  /** The measured room temperature from a Homey sensor (flow action or linked sensor); overrides the boiler's own value. */
   async setMeasuredTemperature(value) {
     const n = Number(value);
     if (!Number.isFinite(n) || n < -30 || n > 60) throw new Error('Invalid temperature');

@@ -206,3 +206,30 @@ test('status without value (255): the actual mode, or else the one matching pres
     assert.equal(c.boiler.writes.length, 0);
   } finally { await c.stop(); }
 });
+
+test('the room temperature measured by the boiler (room device) feeds the thermostat of each circuit', async () => {
+  const { main, circuits, stop } = await setup();
+  try {
+    await main._poll();
+    assert.equal(main.getCapabilityValue('measure_temperature.room'), 22.4);
+    assert.equal(main.getCapabilityValue('measure_temperature.room2'), 22);
+    assert.equal(circuits[0].getCapabilityValue('measure_temperature'), 22.4);
+    assert.equal(circuits[1].getCapabilityValue('measure_temperature'), 22);
+  } finally { await stop(); }
+});
+
+test('no room device connected (0x8000): the thermostat keeps what it had; a linked Homey sensor takes priority', async () => {
+  const { boiler, main, circuits, stop } = await setup();
+  try {
+    boiler.overrides['010200258b02000200'] = '020200258b0200028000';
+    await circuits[0].setMeasuredTemperature(19.5); // e.g. from a Homey sensor
+    await main._poll();
+    assert.equal(main.getCapabilityValue('measure_temperature.room'), null);
+    assert.equal(circuits[0].getCapabilityValue('measure_temperature'), 19.5, 'null does not overwrite');
+
+    circuits[1]._linked = true; // a Homey sensor is followed: the boiler value must not overwrite it
+    await circuits[1].setMeasuredTemperature(21.3);
+    circuits[1].refreshFromMain();
+    assert.equal(circuits[1].getCapabilityValue('measure_temperature'), 21.3);
+  } finally { await stop(); }
+});

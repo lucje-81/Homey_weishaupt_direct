@@ -81,6 +81,7 @@ class WtcDevice extends Homey.Device {
       ['heating_mode_set', 'titles.mode_set', name1],
       ['heating_status', 'titles.status', name1],
       ['measure_temperature.setpoint', 'titles.setpoint', name1],
+      ['measure_temperature.room', 'titles.room', name1],
       ['target_temperature.comfort', 'titles.room_comfort', name1],
       ['target_temperature.normal', 'titles.room_normal', name1],
       ['target_temperature.reduced', 'titles.room_reduced', name1],
@@ -90,6 +91,7 @@ class WtcDevice extends Homey.Device {
       ['heating_mode_set2', 'titles.mode_set', name2],
       ['heating_status2', 'titles.status', name2],
       ['measure_temperature.setpoint2', 'titles.setpoint', name2],
+      ['measure_temperature.room2', 'titles.room', name2],
       ['target_temperature.comfort2', 'titles.room_comfort', name2],
       ['target_temperature.normal2', 'titles.room_normal', name2],
       ['target_temperature.reduced2', 'titles.room_reduced', name2]
@@ -201,6 +203,7 @@ class WtcDevice extends Homey.Device {
     const suffix = index === 2 ? '2' : '';
     return {
       setpoint: this.getCapabilityValue(`measure_temperature.setpoint${suffix}`),
+      room: this.getCapabilityValue(`measure_temperature.room${suffix}`),
       mode: this.getCapabilityValue(`heating_mode_set${suffix}`),
       available: this.getAvailable()
     };
