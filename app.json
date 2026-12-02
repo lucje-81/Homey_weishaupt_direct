@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -436,13 +436,7 @@
         "flow_rate",
         "heat_yesterday_total",
         "heat_yesterday_heating",
-        "heat_yesterday_dhw",
-        "measure_temperature.comfort",
-        "measure_temperature.normal",
-        "measure_temperature.reduced",
-        "measure_temperature.comfort2",
-        "measure_temperature.normal2",
-        "measure_temperature.reduced2"
+        "heat_yesterday_dhw"
       ],
       "capabilitiesOptions": {
         "measure_temperature.boiler": {
@@ -512,7 +506,8 @@
           },
           "min": 5,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "uiComponent": "slider"
         },
         "target_temperature.normal": {
           "title": {
@@ -521,7 +516,8 @@
           },
           "min": 5,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "uiComponent": "slider"
         },
         "target_temperature.reduced": {
           "title": {
@@ -530,7 +526,8 @@
           },
           "min": 5,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "uiComponent": "slider"
         },
         "target_temperature.comfort2": {
           "title": {
@@ -539,7 +536,8 @@
           },
           "min": 5,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "uiComponent": "slider"
         },
         "target_temperature.normal2": {
           "title": {
@@ -548,7 +546,8 @@
           },
           "min": 5,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "uiComponent": "slider"
         },
         "target_temperature.reduced2": {
           "title": {
@@ -557,7 +556,8 @@
           },
           "min": 5,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "uiComponent": "slider"
         },
         "measure_temperature.setpoint": {
           "title": {
@@ -594,48 +594,6 @@
             "en": "Room humidity circuit 2 (boiler)",
             "nl": "Kamervochtigheid kring 2 (ketel)"
           }
-        },
-        "measure_temperature.comfort": {
-          "title": {
-            "en": "Measured room temperature circuit 1 (for the comfort selection)",
-            "nl": "Gemeten kamertemperatuur kring 1 (bij selectie comfort)"
-          },
-          "uiComponent": null
-        },
-        "measure_temperature.normal": {
-          "title": {
-            "en": "Measured room temperature circuit 1 (for the normal selection)",
-            "nl": "Gemeten kamertemperatuur kring 1 (bij selectie normaal)"
-          },
-          "uiComponent": null
-        },
-        "measure_temperature.reduced": {
-          "title": {
-            "en": "Measured room temperature circuit 1 (for the reduced selection)",
-            "nl": "Gemeten kamertemperatuur kring 1 (bij selectie verlaagd)"
-          },
-          "uiComponent": null
-        },
-        "measure_temperature.comfort2": {
-          "title": {
-            "en": "Measured room temperature circuit 2 (for the comfort selection)",
-            "nl": "Gemeten kamertemperatuur kring 2 (bij selectie comfort)"
-          },
-          "uiComponent": null
-        },
-        "measure_temperature.normal2": {
-          "title": {
-            "en": "Measured room temperature circuit 2 (for the normal selection)",
-            "nl": "Gemeten kamertemperatuur kring 2 (bij selectie normaal)"
-          },
-          "uiComponent": null
-        },
-        "measure_temperature.reduced2": {
-          "title": {
-            "en": "Measured room temperature circuit 2 (for the reduced selection)",
-            "nl": "Gemeten kamertemperatuur kring 2 (bij selectie verlaagd)"
-          },
-          "uiComponent": null
         }
       },
       "pair": [

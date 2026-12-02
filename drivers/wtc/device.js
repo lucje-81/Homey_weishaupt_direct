@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { CapiClient } = require('../../lib/capi');
-const { REGISTERS, CIRCUIT2_CAPABILITIES, HIDDEN_PAIR_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
+const { REGISTERS, CIRCUIT2_CAPABILITIES, REMOVED_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
 const { translate } = require('../../lib/i18n');
 const manifest = require('../../app.json');
 
@@ -104,8 +104,18 @@ class WtcDevice extends Homey.Device {
         // Only the title (plus the limits for temperatures) is passed: getCapabilityOptions() of a custom
         // capability also returns definition fields that Homey rejects as options ("Invalid Capability").
         const options = { title: this._t(key, { circuit }) };
-        if (capability.startsWith('target_temperature.')) Object.assign(options, TARGET_TEMPERATURE_OPTIONS);
-        await this.setCapabilityOptions(capability, options);
+        if (capability.startsWith('target_temperature.')) {
+          // sliders: the three room temperatures are all visible at the same time (a dial shows only one)
+          Object.assign(options, TARGET_TEMPERATURE_OPTIONS, { uiComponent: 'slider' });
+          try {
+            await this.setCapabilityOptions(capability, options);
+          } catch (err) {
+            delete options.uiComponent; // Homey refused it: keep the old look, but keep the limits and the title
+            await this.setCapabilityOptions(capability, options);
+          }
+        } else {
+          await this.setCapabilityOptions(capability, options);
+        }
       } catch (err) {
         this.error(`Could not set title of ${capability}`, err.message);
       }
@@ -114,6 +124,14 @@ class WtcDevice extends Homey.Device {
 
   /** Devices paired with an older version get the capabilities that were added later (circuit 2 only if present). */
   async _ensureCapabilities() {
+    for (const capability of REMOVED_CAPABILITIES) {
+      if (!this.hasCapability(capability)) continue;
+      try {
+        await this.removeCapability(capability);
+      } catch (err) {
+        this.error(`Could not remove capability ${capability}`, err.message);
+      }
+    }
     const hasCircuit2 = this.hasCapability('measure_temperature.flow2');
     for (const capability of DRIVER_CAPABILITIES) {
       if (this.hasCapability(capability)) continue;
@@ -121,19 +139,9 @@ class WtcDevice extends Homey.Device {
       try {
         await this.addCapability(capability);
         this.log(`Added capability ${capability}`);
-        if (HIDDEN_PAIR_CAPABILITIES.includes(capability)) await this._hidePairTile(capability);
       } catch (err) {
         this.error(`Could not add capability ${capability}`, err.message);
       }
-    }
-  }
-
-  /** Only needed to show the measured temperature in the dial of the matching target temperature: no tile. */
-  async _hidePairTile(capability) {
-    try {
-      await this.setCapabilityOptions(capability, { title: this._t('titles.measured_pair'), uiComponent: null });
-    } catch (err) {
-      this.error(`Could not hide ${capability}`, err.message);
     }
   }
 

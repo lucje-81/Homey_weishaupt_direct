@@ -246,16 +246,25 @@ test('humidity of the room device: shown on the boiler device; the thermostat ge
   } finally { await stop(); }
 });
 
-test('the measured room temperature is also given to measure_temperature.<preset>, so the view shows it next to every room temperature selection', async () => {
+test('the three room temperatures are sliders, shown at the same time next to the measured room temperature', async () => {
   const { main, stop } = await setup();
   try {
     await main._poll();
     for (const x of ['comfort', 'normal', 'reduced']) {
-      assert.equal(main.getCapabilityValue(`measure_temperature.${x}`), 22.4, x);
-      assert.equal(main.getCapabilityValue(`measure_temperature.${x}2`), 22, `${x}2`);
-      assert.ok(main.hasCapability(`target_temperature.${x}`), 'the target has the same dot suffix');
-      const opt = appJson.drivers.find(d => d.id === 'wtc').capabilitiesOptions[`measure_temperature.${x}`];
-      assert.equal(opt.uiComponent, null, 'no extra tile');
+      assert.equal(main.getCapabilityOptions(`target_temperature.${x}`).uiComponent, 'slider', x);
+      assert.equal(main.getCapabilityOptions(`target_temperature.${x}2`).uiComponent, 'slider', `${x}2`);
+      assert.equal(main.getCapabilityOptions(`target_temperature.${x}`).max, 30);
+      assert.equal(appJson.drivers.find(d => d.id === 'wtc').capabilitiesOptions[`target_temperature.${x}`].uiComponent, 'slider');
     }
+    assert.equal(main.getCapabilityValue('measure_temperature.room'), 22.4);
+  } finally { await stop(); }
+});
+
+test('the hidden pair capabilities of version 1.5.2 are removed from existing devices', async () => {
+  const caps = [...CAPS, 'measure_temperature.comfort', 'measure_temperature.reduced2'];
+  const { main, stop } = await setup({ capabilities: caps });
+  try {
+    assert.equal(main.hasCapability('measure_temperature.comfort'), false);
+    assert.equal(main.hasCapability('measure_temperature.reduced2'), false);
   } finally { await stop(); }
 });

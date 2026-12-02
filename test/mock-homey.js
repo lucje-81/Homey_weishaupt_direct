@@ -77,6 +77,7 @@ class Device {
   }
   getCapabilityOptions(c) { return this._options.get(c); }
   async addCapability(c) { this._caps.set(c, undefined); }
+  async removeCapability(c) { this._caps.delete(c); }
   registerCapabilityListener(c, fn) { this._listeners.set(c, fn); }
   /** simulate the user changing a value in Homey */
   async userSets(c, v) { return this._listeners.get(c)(v); }
