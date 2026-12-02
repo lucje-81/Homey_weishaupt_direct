@@ -121,7 +121,7 @@ test('every capability a register writes exists in app.json (driver or built-in)
     assert.ok(CAPABILITY_IDS.includes(id), `capability ${id} is in app.json but never written`);
     const base = id.split('.')[0];
     const custom = Object.keys(appJson.capabilities);
-    const builtIn = ['measure_temperature', 'measure_power', 'alarm_generic', 'target_temperature'];
+    const builtIn = ['measure_temperature', 'measure_humidity', 'measure_power', 'alarm_generic', 'target_temperature'];
     assert.ok(custom.includes(id) || builtIn.includes(base), `capability ${id} is neither custom nor built-in`);
   }
   // sub-capabilities need a title

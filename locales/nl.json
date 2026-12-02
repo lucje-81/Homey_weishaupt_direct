@@ -88,6 +88,7 @@
     "room_normal": "Kamertemperatuur normaal {{circuit}}",
     "room_reduced": "Kamertemperatuur verlaagd {{circuit}}",
     "room": "Kamertemperatuur {{circuit}} (ketel)",
+    "humidity": "Kamervochtigheid {{circuit}} (ketel)",
     "setpoint": "Huidige kamersetpoint {{circuit}}",
     "status": "Status {{circuit}}"
   },

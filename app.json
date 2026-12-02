@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -414,6 +414,7 @@
         "heating_status",
         "measure_temperature.setpoint",
         "measure_temperature.room",
+        "measure_humidity.room",
         "heating_mode_set",
         "target_temperature.comfort",
         "target_temperature.normal",
@@ -424,6 +425,7 @@
         "heating_status2",
         "measure_temperature.setpoint2",
         "measure_temperature.room2",
+        "measure_humidity.room2",
         "heating_mode_set2",
         "target_temperature.comfort2",
         "target_temperature.normal2",
@@ -573,6 +575,18 @@
           "title": {
             "en": "Room temperature circuit 2 (boiler)",
             "nl": "Kamertemperatuur kring 2 (ketel)"
+          }
+        },
+        "measure_humidity.room": {
+          "title": {
+            "en": "Room humidity circuit 1 (boiler)",
+            "nl": "Kamervochtigheid kring 1 (ketel)"
+          }
+        },
+        "measure_humidity.room2": {
+          "title": {
+            "en": "Room humidity circuit 2 (boiler)",
+            "nl": "Kamervochtigheid kring 2 (ketel)"
           }
         }
       },

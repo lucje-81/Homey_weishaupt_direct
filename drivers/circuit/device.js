@@ -91,7 +91,14 @@ class CircuitDevice extends Homey.Device {
     if (typeof view.setpoint === 'number') this.setCapabilityValue('target_temperature', view.setpoint).catch(this.error);
     if (view.mode) this.setCapabilityValue('heating_mode_set', view.mode).catch(this.error);
     // the room temperature measured by the boiler's room device; a linked Homey sensor takes priority
+    // humidity only exists when the room device has a sensor: the capability is added the first time a value arrives
+    if (typeof view.humidity === 'number') this._showHumidity(view.humidity).catch(this.error);
     if (!this._linked && typeof view.room === 'number') this.setCapabilityValue('measure_temperature', view.room).catch(this.error);
+  }
+
+  async _showHumidity(value) {
+    if (!this.hasCapability('measure_humidity')) await this.addCapability('measure_humidity');
+    await this.setCapabilityValue('measure_humidity', value);
   }
 
   /** The measured room temperature from a Homey sensor (flow action or linked sensor); overrides the boiler's own value. */

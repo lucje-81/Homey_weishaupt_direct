@@ -233,3 +233,15 @@ test('no room device connected (0x8000): the thermostat keeps what it had; a lin
     assert.equal(circuits[1].getCapabilityValue('measure_temperature'), 21.3);
   } finally { await stop(); }
 });
+
+test('humidity of the room device: shown on the boiler device; the thermostat gets a humidity capability only when a value exists', async () => {
+  const { main, circuits, stop } = await setup();
+  try {
+    await main._poll();
+    assert.equal(main.getCapabilityValue('measure_humidity.room2'), 45); // 0x01c2
+    assert.equal(main.getCapabilityValue('measure_humidity.room'), null, 'no humidity sensor on circuit 1 (0)');
+    await new Promise(r => setImmediate(r));
+    assert.equal(circuits[1].getCapabilityValue('measure_humidity'), 45);
+    assert.equal(circuits[0].hasCapability('measure_humidity'), false, 'no empty humidity tile');
+  } finally { await stop(); }
+});
