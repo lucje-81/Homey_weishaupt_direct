@@ -285,6 +285,48 @@ class WtcDevice extends Homey.Device {
     return true;
   }
 
+  /** What the dashboard widget shows: per circuit the measured temperature, humidity and the three room temperatures. */
+  getWidgetState() {
+    const circuits = [];
+    for (const index of [1, 2]) {
+      const suffix = index === 2 ? '2' : '';
+      if (index === 2 && !this.hasCapability('measure_temperature.flow2')) continue;
+      const get = c => {
+        const v = this.getCapabilityValue(c);
+        return typeof v === 'number' ? v : null;
+      };
+      circuits.push({
+        index,
+        name: this.circuitName(index),
+        room: get(`measure_temperature.room${suffix}`),
+        humidity: get(`measure_humidity.room${suffix}`),
+        active: this._activePreset(index),
+        presets: {
+          comfort: get(`target_temperature.comfort${suffix}`),
+          normal: get(`target_temperature.normal${suffix}`),
+          reduced: get(`target_temperature.reduced${suffix}`)
+        }
+      });
+    }
+    return {
+      id: this.getData().id,
+      name: this.getName(),
+      available: this.getAvailable(),
+      allowWrite: Boolean(this.getSettings().allow_write),
+      circuits
+    };
+  }
+
+  /** Change one of the three room temperatures of a circuit (used by the widget). */
+  async setPresetTemperature(index, preset, value) {
+    if (![1, 2].includes(index) || !['comfort', 'normal', 'reduced'].includes(preset)) {
+      throw new Error(this._t('errors.write_invalid'));
+    }
+    await this._write(`target_temperature.${preset}${index === 2 ? '2' : ''}`, value);
+    this._notifyCircuits();
+    return true;
+  }
+
   async setCircuitMode(index, value) {
     await this._write(index === 2 ? 'heating_mode_set2' : 'heating_mode_set', value);
     this._notifyCircuits();

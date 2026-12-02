@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { margin: 0; }
+    body { font-family: var(--homey-font-family, system-ui, sans-serif); color: var(--homey-text-color, inherit); }
+    .wrap { padding: 12px; }
+    .circuit { margin-bottom: 14px; }
+    .circuit:last-child { margin-bottom: 0; }
+    .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+    .name { font-weight: 600; font-size: 16px; }
+    .now { font-size: 30px; font-weight: 600; line-height: 1; }
+    .hum { font-size: 14px; opacity: .7; margin-left: 8px; font-weight: 400; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; margin: 4px 0; border-radius: 10px; background: rgba(128,128,128,.14); }
+    .row.active { outline: 2px solid var(--homey-color-blue-500, #2e7bff); background: rgba(46,123,255,.14); }
+    .label { font-size: 14px; }
+    .label small { opacity: .65; margin-left: 4px; }
+    .ctl { display: flex; align-items: center; gap: 8px; }
+    .val { min-width: 56px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .val.pending { opacity: .6; }
+    button { width: 34px; height: 34px; border-radius: 50%; border: 0; font-size: 20px; line-height: 1; background: rgba(128,128,128,.28); color: inherit; cursor: pointer; }
+    button:disabled { opacity: .35; cursor: default; }
+    .msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
+    .err { color: var(--homey-color-red-500, #e5484d); }
+    .hint { opacity: .7; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="content"></div>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <script type="text/javascript">
+    const NL = (navigator.language || 'en').toLowerCase().startsWith('nl');
+    const T = NL ? {
+      comfort: 'Comfort', normal: 'Normaal', reduced: 'Verlaagd', active: 'actief',
+      measured: 'gemeten', noWrite: 'Aanpassen staat uit: zet "Wijzigingen op de ketel toestaan" aan in de app-instellingen.',
+      saving: 'Opslaan…', saved: 'Opgeslagen', none: 'Geen ketel gevonden', offline: 'Ketel niet bereikbaar'
+    } : {
+      comfort: 'Comfort', normal: 'Normal', reduced: 'Reduced', active: 'active',
+      measured: 'measured', noWrite: 'Changing is off: enable "Allow changes on the boiler" in the app settings.',
+      saving: 'Saving…', saved: 'Saved', none: 'No boiler found', offline: 'Boiler not reachable'
+    };
+    const STEP = 0.5, MIN = 5, MAX = 30, SEND_AFTER_MS = 1500, REFRESH_MS = 20000;
+    let Homey, state = [], pending = {}, timers = {};
+
+    const fmt = v => (typeof v === 'number' ? v.toFixed(1).replace('.', NL ? ',' : '.') : '–');
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const key = (id, c, p) => `${id}|${c}|${p}`;
+
+    function render() {
+      const el = document.getElementById('content');
+      if (!state.length) { el.innerHTML = `<div class="hint">${T.none}</div>`; return resize(); }
+      let html = '';
+      for (const boiler of state) {
+        for (const c of boiler.circuits) {
+          html += `<div class="circuit"><div class="head"><div class="name">${esc(c.name)}</div>` +
+            `<div class="now">${fmt(c.room)}°` +
+            (typeof c.humidity === 'number' ? `<span class="hum">${fmt(c.humidity)} %</span>` : '') +
+            `</div></div>`;
+          for (const p of ['comfort', 'normal', 'reduced']) {
+            const k = key(boiler.id, c.index, p);
+            const shown = pending[k] !== undefined ? pending[k] : c.presets[p];
+            const dis = !boiler.allowWrite || !boiler.available ? 'disabled' : '';
+            html += `<div class="row${c.active === p ? ' active' : ''}"><div class="label">${T[p]}` +
+              (c.active === p ? `<small>• ${T.active}</small>` : '') + `</div>` +
+              `<div class="ctl"><button ${dis} data-k="${esc(k)}" data-d="-1">−</button>` +
+              `<div class="val${pending[k] !== undefined ? ' pending' : ''}">${fmt(shown)}°</div>` +
+              `<button ${dis} data-k="${esc(k)}" data-d="1">+</button></div></div>`;
+          }
+          html += `</div>`;
+        }
+        if (!boiler.available) setMsg(T.offline, true);
+        else if (!boiler.allowWrite) setMsg(T.noWrite, false);
+      }
+      el.innerHTML = html;
+      resize();
+    }
+
+    function resize() {
+      const h = document.body.scrollHeight;
+      if (Homey && h > 0) Homey.setHeight(h + 4);
+    }
+
+    function setMsg(text, isError) {
+      const m = document.getElementById('msg');
+      m.textContent = text || '';
+      m.className = 'msg ' + (isError ? 'err' : 'hint');
+    }
+
+    function currentValue(k) {
+      const [id, c, p] = k.split('|');
+      const boiler = state.find(b => b.id === id);
+      const circuit = boiler && boiler.circuits.find(x => String(x.index) === c);
+      return circuit ? circuit.presets[p] : null;
+    }
+
+    function bump(k, d) {
+      const base = pending[k] !== undefined ? pending[k] : currentValue(k);
+      if (typeof base !== 'number') return;
+      pending[k] = Math.min(MAX, Math.max(MIN, Math.round((base + d * STEP) * 2) / 2));
+      render();
+      clearTimeout(timers[k]);
+      timers[k] = setTimeout(() => send(k), SEND_AFTER_MS);
+    }
+
+    async function send(k) {
+      const [id, circuit, preset] = k.split('|');
+      const value = pending[k];
+      setMsg(T.saving, false);
+      try {
+        const result = await Homey.api('POST', '/preset', { id, circuit: Number(circuit), preset, value });
+        delete pending[k];
+        state = state.map(b => (b.id === result.id ? result : b));
+        setMsg(T.saved, false);
+      } catch (err) {
+        delete pending[k];
+        setMsg(String((err && err.message) || err), true);
+        await refresh();
+      }
+      render();
+    }
+
+    async function refresh() {
+      if (Object.keys(pending).length) return; // do not overwrite a value that is being changed
+      try {
+        state = await Homey.api('GET', '/state');
+        render();
+      } catch (err) {
+        setMsg(String((err && err.message) || err), true);
+      }
+    }
+
+    function onHomeyReady(h) {
+      Homey = h;
+      document.getElementById('content').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (b && !b.disabled) bump(b.dataset.k, Number(b.dataset.d));
+      });
+      refresh().then(() => Homey.ready({ height: document.body.scrollHeight + 4 }));
+      setInterval(refresh, REFRESH_MS);
+    }
+  </script>
+</body>
+</html>

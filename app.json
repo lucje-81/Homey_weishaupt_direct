@@ -1,7 +1,7 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.5.3",
-  "compatibility": ">=5.0.0",
+  "version": "1.6.0",
+  "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
     "local"
@@ -862,5 +862,27 @@
         ]
       }
     ]
+  },
+  "widgets": {
+    "rooms": {
+      "name": {
+        "en": "Room temperatures",
+        "nl": "Kamertemperaturen"
+      },
+      "height": 420,
+      "transparent": false,
+      "settings": [],
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/state"
+        },
+        "setPreset": {
+          "method": "POST",
+          "path": "/preset"
+        }
+      },
+      "id": "rooms"
+    }
   }
 }

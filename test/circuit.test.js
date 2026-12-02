@@ -268,3 +268,34 @@ test('the hidden pair capabilities of version 1.5.2 are removed from existing de
     assert.equal(main.hasCapability('measure_temperature.reduced2'), false);
   } finally { await stop(); }
 });
+
+test('widget: state of all circuits and changing one of the three room temperatures', async () => {
+  const widget = require('../widgets/rooms/api');
+  const { boiler, main, stop } = await setup({ status: 81 });
+  try {
+    await main._poll();
+    const [state] = await widget.getState({ homey: main.homey });
+    assert.equal(state.allowWrite, true);
+    assert.equal(state.circuits.length, 2);
+    assert.equal(state.circuits[0].name, 'Radiatoren');
+    assert.equal(state.circuits[0].room, 22.4);
+    assert.equal(state.circuits[0].active, 'normal');
+    assert.equal(state.circuits[1].humidity, 45);
+    assert.deepEqual(Object.keys(state.circuits[0].presets), ['comfort', 'normal', 'reduced']);
+
+    const after = await widget.setPreset({ homey: main.homey, body: { id: 'mac-1', circuit: 1, preset: 'reduced', value: 18.5 } });
+    assert.deepEqual(boiler.writes, ['0302002539020002 00b9'.replace(' ', '')]); // reduced register, circuit 1, 18.5
+    assert.equal(after.circuits[0].presets.reduced, 18.5);
+
+    await assert.rejects(widget.setPreset({ homey: main.homey, body: { id: 'mac-1', circuit: 3, preset: 'comfort', value: 20 } }));
+    await assert.rejects(widget.setPreset({ homey: main.homey, body: { id: 'unknown', circuit: 1, preset: 'comfort', value: 20 } }));
+    await assert.rejects(widget.setPreset({ homey: main.homey, body: { id: 'mac-1', circuit: 1, preset: 'comfort', value: 99 } }));
+  } finally { await stop(); }
+});
+
+test('widget: the manifest declares it and the files exist', () => {
+  const fs = require('fs');
+  assert.ok(appJson.widgets.rooms.api.getState && appJson.widgets.rooms.api.setPreset);
+  assert.equal(appJson.compatibility, '>=12.3.0');
+  for (const f of ['api.js', 'public/index.html', 'widget.compose.json']) assert.ok(fs.existsSync(`${__dirname}/../widgets/rooms/${f}`), f);
+});
