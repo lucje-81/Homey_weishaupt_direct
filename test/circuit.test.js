@@ -318,3 +318,19 @@ test('widget: the mode of a circuit can be changed and is part of the state', as
     await assert.rejects(widget.setMode({ homey: main.homey, body: { id: 'mac-1', circuit: 1, mode: 'nonsense' } }));
   } finally { await stop(); }
 });
+
+test('widget: under a time program the active preset comes from the status, else from the set point in effect; status and mode texts are shown', async () => {
+  const widget = require('../widgets/rooms/api');
+  const { boiler, main, circuits, stop } = await setup({ status: 67 }); // 67: a status that is not comfort/normal/reduced
+  try {
+    boiler.overrides['010200253b02000200'] = '020200253b02000200dc'; // comfort 22
+    boiler.overrides['010200253a02000200'] = '020200253a02000200d2'; // normal 21
+    boiler.overrides['010200253902000200'] = '020200253902000200c8'; // reduced 20
+    await main._poll();
+    const [state] = await widget.getState({ homey: main.homey });
+    assert.equal(state.circuits[0].active, 'normal', 'the set point in effect (21) equals only "normal"');
+    assert.equal(main._activePreset(1), null, 'the thermostat slider still refuses to guess from a status like this');
+    assert.ok(typeof state.circuits[0].status === 'string' && state.circuits[0].status.length > 0, 'status text');
+    assert.ok('actualMode' in state.circuits[0]);
+  } finally { await stop(); }
+});

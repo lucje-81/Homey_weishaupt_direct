@@ -27,6 +27,7 @@
     .left { display: flex; align-items: center; }
     .modebar { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; font-size: 13px; }
     select { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 0; background: rgba(128,128,128,.22); color: inherit; font-size: 14px; }
+    .stat { font-size: 12px; opacity: .65; margin: 0 0 4px; }
     .msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
     .err { color: var(--homey-color-red-500, #e5484d); }
     .hint { opacity: .7; }
@@ -44,13 +45,13 @@
       comfort: 'Comfort', normal: 'Normaal', reduced: 'Verlaagd', active: 'actief',
       measured: 'gemeten', noWrite: 'Aanpassen staat uit: zet "Wijzigingen op de ketel toestaan" aan in de app-instellingen.',
       saving: 'Opslaan…', saved: 'Opgeslagen', none: 'Geen ketel gevonden', offline: 'Ketel niet bereikbaar',
-      mode: 'Modus', standby: 'Standby', time_program_1: 'Tijdprogramma 1', time_program_2: 'Tijdprogramma 2', time_program_3: 'Tijdprogramma 3', summer: 'Zomer',
+      status: 'Status', actualMode: 'Actuele modus', mode: 'Modus', standby: 'Standby', time_program_1: 'Tijdprogramma 1', time_program_2: 'Tijdprogramma 2', time_program_3: 'Tijdprogramma 3', summer: 'Zomer',
       hint: 'Rondje = modus vastzetten. − en + wijzigen alleen de temperatuur, niet de modus.', switching: 'Modus wijzigen…'
     } : {
       comfort: 'Comfort', normal: 'Normal', reduced: 'Reduced', active: 'active',
       measured: 'measured', noWrite: 'Changing is off: enable "Allow changes on the boiler" in the app settings.',
       saving: 'Saving…', saved: 'Saved', none: 'No boiler found', offline: 'Boiler not reachable',
-      mode: 'Mode', standby: 'Standby', time_program_1: 'Time program 1', time_program_2: 'Time program 2', time_program_3: 'Time program 3', summer: 'Summer',
+      status: 'Status', actualMode: 'Actual mode', mode: 'Mode', standby: 'Standby', time_program_1: 'Time program 1', time_program_2: 'Time program 2', time_program_3: 'Time program 3', summer: 'Summer',
       hint: 'Circle = fix the mode. − and + only change the temperature, not the mode.', switching: 'Changing mode…'
     };
     const MODES = ['standby', 'time_program_1', 'time_program_2', 'time_program_3', 'summer', 'comfort', 'normal', 'reduced'];
@@ -74,6 +75,8 @@
           const dis0 = !boiler.allowWrite || !boiler.available ? 'disabled' : '';
           html += `<div class="modebar"><span>${T.mode}</span><select ${dis0} data-mode-select="${esc(boiler.id)}|${c.index}">` +
             MODES.map(m => `<option value="${m}"${c.mode === m ? ' selected' : ''}>${T[m]}</option>`).join('') + `</select></div>`;
+          const info = [c.status ? `${T.status}: ${esc(c.status)}` : '', c.actualMode ? `${T.actualMode}: ${esc(c.actualMode)}` : ''].filter(Boolean).join(' · ');
+          if (info) html += `<div class="stat">${info}</div>`;
           for (const p of ['comfort', 'normal', 'reduced']) {
             const k = key(boiler.id, c.index, p);
             const shown = pending[k] !== undefined ? pending[k] : c.presets[p];
@@ -148,6 +151,7 @@
         // the controller needs a moment before the active mode changes: look again
         setTimeout(refresh, 5000);
         setTimeout(refresh, 15000);
+        setTimeout(refresh, 30000);
       } catch (err) {
         setMsg(String((err && err.message) || err), true);
         await refresh();

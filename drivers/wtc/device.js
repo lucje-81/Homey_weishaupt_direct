@@ -255,6 +255,12 @@ class WtcDevice extends Homey.Device {
     if (status !== undefined && status !== null && status !== 255) return PRESET_BY_STATUS[status] || null;
     const byMode = PRESET_BY_MODE[this._raw.get(index === 2 ? 'heating_mode_2' : 'heating_mode')];
     if (byMode) return byMode;
+    return this._presetBySetpoint(index);
+  }
+
+  /** The one of comfort / normal / reduced that equals the room set point in effect; null when none or several. */
+  _presetBySetpoint(index) {
+    const suffix = index === 2 ? '2' : '';
     const setpoint = this.getCapabilityValue(`measure_temperature.setpoint${suffix}`);
     const same = ['comfort', 'normal', 'reduced']
       .filter(p => this.getCapabilityValue(`target_temperature.${p}${suffix}`) === setpoint);
@@ -298,7 +304,11 @@ class WtcDevice extends Homey.Device {
         name: this.circuitName(index),
         room: get(`measure_temperature.room${suffix}`),
         humidity: get(`measure_humidity.room${suffix}`),
-        active: this._activePreset(index),
+        // under a time program the status says which one applies; when it has no (known) code, the set point
+        // that is in effect tells it, provided it equals exactly one of the three
+        active: this._activePreset(index) || this._presetBySetpoint(index),
+        status: this.getCapabilityValue(`heating_status${suffix}`) || null,
+        actualMode: this.getCapabilityValue(`heating_mode${suffix}`) || null,
         mode: this.getCapabilityValue(`heating_mode_set${suffix}`) || null,
         presets: {
           comfort: get(`target_temperature.comfort${suffix}`),
@@ -330,7 +340,9 @@ class WtcDevice extends Homey.Device {
     await this._write(index === 2 ? 'heating_mode_set2' : 'heating_mode_set', value);
     this._notifyCircuits();
     // the controller needs a moment to apply the new mode: read the status again shortly after
-    this.homey.setTimeout(() => this._refreshStatus(index).catch(err => this.log('Status refresh failed', err.message)), 3000);
+    for (const ms of [3000, 20000]) {
+      this.homey.setTimeout(() => this._refreshStatus(index).catch(err => this.log('Status refresh failed', err.message)), ms);
+    }
     return true;
   }
 
