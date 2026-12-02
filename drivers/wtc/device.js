@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { CapiClient } = require('../../lib/capi');
-const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
+const { REGISTERS, CIRCUIT2_CAPABILITIES, HIDDEN_PAIR_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
 const { translate } = require('../../lib/i18n');
 const manifest = require('../../app.json');
 
@@ -121,9 +121,19 @@ class WtcDevice extends Homey.Device {
       try {
         await this.addCapability(capability);
         this.log(`Added capability ${capability}`);
+        if (HIDDEN_PAIR_CAPABILITIES.includes(capability)) await this._hidePairTile(capability);
       } catch (err) {
         this.error(`Could not add capability ${capability}`, err.message);
       }
+    }
+  }
+
+  /** Only needed to show the measured temperature in the dial of the matching target temperature: no tile. */
+  async _hidePairTile(capability) {
+    try {
+      await this.setCapabilityOptions(capability, { title: this._t('titles.measured_pair'), uiComponent: null });
+    } catch (err) {
+      this.error(`Could not hide ${capability}`, err.message);
     }
   }
 

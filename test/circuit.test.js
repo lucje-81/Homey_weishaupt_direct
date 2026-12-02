@@ -245,3 +245,17 @@ test('humidity of the room device: shown on the boiler device; the thermostat ge
     assert.equal(circuits[0].hasCapability('measure_humidity'), false, 'no empty humidity tile');
   } finally { await stop(); }
 });
+
+test('the measured room temperature is also given to measure_temperature.<preset>, so the view shows it next to every room temperature selection', async () => {
+  const { main, stop } = await setup();
+  try {
+    await main._poll();
+    for (const x of ['comfort', 'normal', 'reduced']) {
+      assert.equal(main.getCapabilityValue(`measure_temperature.${x}`), 22.4, x);
+      assert.equal(main.getCapabilityValue(`measure_temperature.${x}2`), 22, `${x}2`);
+      assert.ok(main.hasCapability(`target_temperature.${x}`), 'the target has the same dot suffix');
+      const opt = appJson.drivers.find(d => d.id === 'wtc').capabilitiesOptions[`measure_temperature.${x}`];
+      assert.equal(opt.uiComponent, null, 'no extra tile');
+    }
+  } finally { await stop(); }
+});
