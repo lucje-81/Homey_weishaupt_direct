@@ -260,12 +260,16 @@ test('the three room temperatures use the dial again (not the slider of 1.5.3); 
   } finally { await stop(); }
 });
 
-test('the hidden pair capabilities of version 1.5.2 are removed from existing devices', async () => {
-  const caps = [...CAPS, 'measure_temperature.comfort', 'measure_temperature.reduced2'];
-  const { main, stop } = await setup({ capabilities: caps });
+test('the measured room temperature is also given to measure_temperature.<preset>, so the dial shows it for every selection', async () => {
+  const { main, stop } = await setup();
   try {
-    assert.equal(main.hasCapability('measure_temperature.comfort'), false);
-    assert.equal(main.hasCapability('measure_temperature.reduced2'), false);
+    await main._poll();
+    for (const x of ['comfort', 'normal', 'reduced']) {
+      assert.equal(main.getCapabilityValue(`measure_temperature.${x}`), 22.4, x);
+      assert.equal(main.getCapabilityValue(`measure_temperature.${x}2`), 22, `${x}2`);
+      assert.ok(main.hasCapability(`target_temperature.${x}`), 'the target has the same dot suffix');
+    }
+    assert.equal(main.getCapabilityOptions('measure_temperature.reduced2').title, 'Measured temperature Vloer (reduced)');
   } finally { await stop(); }
 });
 

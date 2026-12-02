@@ -1,6 +1,6 @@
 {
   "name": "community.weishaupt.wtclocal",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "description": "Homey app: read a Weishaupt WTC gas boiler locally (CanApiJson), without the WEM portal",
   "scripts": {

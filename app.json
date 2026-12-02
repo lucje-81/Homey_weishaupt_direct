@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -436,7 +436,13 @@
         "flow_rate",
         "heat_yesterday_total",
         "heat_yesterday_heating",
-        "heat_yesterday_dhw"
+        "heat_yesterday_dhw",
+        "measure_temperature.comfort",
+        "measure_temperature.normal",
+        "measure_temperature.reduced",
+        "measure_temperature.comfort2",
+        "measure_temperature.normal2",
+        "measure_temperature.reduced2"
       ],
       "capabilitiesOptions": {
         "measure_temperature.boiler": {
@@ -593,6 +599,42 @@
           "title": {
             "en": "Room humidity circuit 2 (boiler)",
             "nl": "Kamervochtigheid kring 2 (ketel)"
+          }
+        },
+        "measure_temperature.comfort": {
+          "title": {
+            "en": "Measured temperature circuit 1 (comfort)",
+            "nl": "Gemeten temperatuur kring 1 (comfort)"
+          }
+        },
+        "measure_temperature.normal": {
+          "title": {
+            "en": "Measured temperature circuit 1 (normal)",
+            "nl": "Gemeten temperatuur kring 1 (normaal)"
+          }
+        },
+        "measure_temperature.reduced": {
+          "title": {
+            "en": "Measured temperature circuit 1 (reduced)",
+            "nl": "Gemeten temperatuur kring 1 (verlaagd)"
+          }
+        },
+        "measure_temperature.comfort2": {
+          "title": {
+            "en": "Measured temperature circuit 2 (comfort)",
+            "nl": "Gemeten temperatuur kring 2 (comfort)"
+          }
+        },
+        "measure_temperature.normal2": {
+          "title": {
+            "en": "Measured temperature circuit 2 (normal)",
+            "nl": "Gemeten temperatuur kring 2 (normaal)"
+          }
+        },
+        "measure_temperature.reduced2": {
+          "title": {
+            "en": "Measured temperature circuit 2 (reduced)",
+            "nl": "Gemeten temperatuur kring 2 (verlaagd)"
           }
         }
       },

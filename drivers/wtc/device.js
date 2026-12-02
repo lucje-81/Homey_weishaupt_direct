@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { CapiClient } = require('../../lib/capi');
-const { REGISTERS, CIRCUIT2_CAPABILITIES, REMOVED_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
+const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
 const { translate } = require('../../lib/i18n');
 const manifest = require('../../app.json');
 
@@ -83,6 +83,9 @@ class WtcDevice extends Homey.Device {
       ['measure_temperature.setpoint', 'titles.setpoint', name1],
       ['measure_temperature.room', 'titles.room', name1],
       ['measure_humidity.room', 'titles.humidity', name1],
+      ['measure_temperature.comfort', 'titles.measured_comfort', name1],
+      ['measure_temperature.normal', 'titles.measured_normal', name1],
+      ['measure_temperature.reduced', 'titles.measured_reduced', name1],
       ['target_temperature.comfort', 'titles.room_comfort', name1],
       ['target_temperature.normal', 'titles.room_normal', name1],
       ['target_temperature.reduced', 'titles.room_reduced', name1],
@@ -94,6 +97,9 @@ class WtcDevice extends Homey.Device {
       ['measure_temperature.setpoint2', 'titles.setpoint', name2],
       ['measure_temperature.room2', 'titles.room', name2],
       ['measure_humidity.room2', 'titles.humidity', name2],
+      ['measure_temperature.comfort2', 'titles.measured_comfort', name2],
+      ['measure_temperature.normal2', 'titles.measured_normal', name2],
+      ['measure_temperature.reduced2', 'titles.measured_reduced', name2],
       ['target_temperature.comfort2', 'titles.room_comfort', name2],
       ['target_temperature.normal2', 'titles.room_normal', name2],
       ['target_temperature.reduced2', 'titles.room_reduced', name2]
@@ -124,14 +130,6 @@ class WtcDevice extends Homey.Device {
 
   /** Devices paired with an older version get the capabilities that were added later (circuit 2 only if present). */
   async _ensureCapabilities() {
-    for (const capability of REMOVED_CAPABILITIES) {
-      if (!this.hasCapability(capability)) continue;
-      try {
-        await this.removeCapability(capability);
-      } catch (err) {
-        this.error(`Could not remove capability ${capability}`, err.message);
-      }
-    }
     const hasCircuit2 = this.hasCapability('measure_temperature.flow2');
     for (const capability of DRIVER_CAPABILITIES) {
       if (this.hasCapability(capability)) continue;

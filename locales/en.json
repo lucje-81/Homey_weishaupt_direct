@@ -89,6 +89,9 @@
     "room_reduced": "Room temperature reduced {{circuit}}",
     "room": "Room temperature {{circuit}} (boiler)",
     "humidity": "Room humidity {{circuit}} (boiler)",
+    "measured_comfort": "Measured temperature {{circuit}} (comfort)",
+    "measured_normal": "Measured temperature {{circuit}} (normal)",
+    "measured_reduced": "Measured temperature {{circuit}} (reduced)",
     "setpoint": "Current room set point {{circuit}}",
     "status": "Status {{circuit}}"
   },
