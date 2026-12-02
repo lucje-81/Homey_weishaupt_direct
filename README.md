@@ -90,7 +90,7 @@ Naast het hoofdapparaat kun je per verwarmingskring een thermostaat toevoegen (A
 
 ## Dashboard-widget (vanaf versie 1.6.0)
 
-De app bevat een widget **Kamertemperaturen** (vereist Homey-software 12.3.0 of nieuwer). Per kring toont ze de gemeten kamertemperatuur (en de luchtvochtigheid, als de kamerthermostaat die meet) met daaronder de drie kamertemperaturen comfort, normaal en verlaagd, allemaal tegelijk. De waarde die de ketel nu toepast is gemarkeerd. Met − en + pas je een waarde aan in stappen van 0,5 °C; na een korte pauze wordt ze naar de ketel gestuurd en door die teruggelezen. Aanpassen werkt alleen als *Wijzigingen op de ketel toestaan* aanstaat. Voeg de widget toe via het dashboard: *Widget toevoegen* → *Weishaupt WTC (lokaal)* → *Kamertemperaturen*.
+De app bevat een widget **Kamertemperaturen** (vereist Homey-software 12.3.0 of nieuwer). Per kring toont ze de gemeten kamertemperatuur (en de luchtvochtigheid, als de kamerthermostaat die meet) met daaronder de drie kamertemperaturen comfort, normaal en verlaagd, allemaal tegelijk. De waarde die de ketel nu toepast is gemarkeerd. Met − en + pas je een waarde aan in stappen van 0,5 °C; na een korte pauze wordt ze naar de ketel gestuurd en door die teruggelezen. Met het rondje links van een rij zet je de modus van die kring vast op comfort, normaal of verlaagd; in de keuzelijst per kring kies je ook standby, een tijdprogramma of zomer. − en + wijzigen alleen de temperatuur en nooit de modus. Aanpassen werkt alleen als *Wijzigingen op de ketel toestaan* aanstaat. Voeg de widget toe via het dashboard: *Widget toevoegen* → *Weishaupt WTC (lokaal)* → *Kamertemperaturen*.
 
 ## Beperkingen
 

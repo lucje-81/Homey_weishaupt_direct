@@ -1,10 +1,23 @@
 {
-  "name": { "en": "Room temperatures", "nl": "Kamertemperaturen" },
+  "name": {
+    "en": "Room temperatures",
+    "nl": "Kamertemperaturen"
+  },
   "height": 420,
   "transparent": false,
   "settings": [],
   "api": {
-    "getState": { "method": "GET", "path": "/state" },
-    "setPreset": { "method": "POST", "path": "/preset" }
+    "getState": {
+      "method": "GET",
+      "path": "/state"
+    },
+    "setPreset": {
+      "method": "POST",
+      "path": "/preset"
+    },
+    "setMode": {
+      "method": "POST",
+      "path": "/mode"
+    }
   }
 }

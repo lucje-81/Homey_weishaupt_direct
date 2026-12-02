@@ -32,7 +32,8 @@ function load(state, { language = 'nl-BE', apiFails = false } = {}) {
       if (method === 'GET') return state;
       if (apiFails) throw new Error('Not allowed');
       const b = JSON.parse(JSON.stringify(state[0]));
-      b.circuits.find(c => c.index === body.circuit).presets[body.preset] = body.value;
+      if (path === '/mode') b.circuits.find(c => c.index === body.circuit).mode = body.mode;
+      else b.circuits.find(c => c.index === body.circuit).presets[body.preset] = body.value;
       return [b][0];
     }
   };
@@ -42,8 +43,8 @@ function load(state, { language = 'nl-BE', apiFails = false } = {}) {
 const STATE = [{
   id: 'b1', name: 'Boiler', available: true, allowWrite: true,
   circuits: [
-    { index: 1, name: 'Radiatoren', room: 22.4, humidity: null, active: 'normal', presets: { comfort: 22, normal: 21, reduced: 18 } },
-    { index: 2, name: 'Vloer', room: 22, humidity: 45, active: 'comfort', presets: { comfort: 21, normal: 20, reduced: 17 } }
+    { index: 1, name: 'Radiatoren', room: 22.4, humidity: null, active: 'normal', mode: 'normal', presets: { comfort: 22, normal: 21, reduced: 18 } },
+    { index: 2, name: 'Vloer', room: 22, humidity: 45, active: 'comfort', mode: 'time_program_1', presets: { comfort: 21, normal: 20, reduced: 17 } }
   ]
 }];
 
@@ -94,4 +95,34 @@ test('widget page: changing is disabled when the boiler setting does not allow i
   assert.ok(w.els.content.innerHTML.includes('disabled'));
   assert.ok(w.els.msg.textContent.includes('Allow changes'));
   assert.ok(w.els.content.innerHTML.includes('22.4°'), 'English decimal point');
+});
+
+test('widget page: the circle fixes the mode, the drop-down offers all modes, and - / + never touch the mode', async () => {
+  const w = load(STATE);
+  w.sandbox.onHomeyReady(w.Homey);
+  await new Promise(r => setImmediate(r));
+  const out = w.els.content.innerHTML;
+  assert.equal((out.match(/radio on/g) || []).length, 1, 'only circuit 1 has a preset as its mode (circuit 2 runs a time program)');
+  assert.ok(out.includes('<option value="time_program_1" selected>'), 'the drop-down shows the mode of circuit 2');
+  for (const m of ['standby', 'time_program_2', 'time_program_3', 'summer', 'comfort', 'normal', 'reduced']) assert.ok(out.includes(`value="${m}"`), m);
+
+  const click = el => w.els.content.listeners.click({ target: { closest: () => el } });
+  click({ disabled: false, dataset: { radio: 'b1|1|reduced' } });
+  await new Promise(r => setImmediate(r));
+  const post = w.calls.find(c => c.method === 'POST');
+  assert.equal(post.path, '/mode');
+  assert.deepEqual(JSON.parse(JSON.stringify(post.body)), { id: 'b1', circuit: 1, mode: 'reduced' });
+  assert.ok(w.els.content.innerHTML.includes('radio on" data-radio="b1|1|reduced"'), 'the circle moved to reduced');
+
+  // the drop-down
+  w.els.content.listeners.change({ target: { dataset: { modeSelect: 'b1|2' }, value: 'summer' } });
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(JSON.parse(JSON.stringify(w.calls.filter(c => c.path === '/mode')[1].body)), { id: 'b1', circuit: 2, mode: 'summer' });
+
+  // + only changes a temperature: a preset request, never a mode request
+  const before = w.calls.filter(c => c.path === '/mode').length;
+  click({ disabled: false, dataset: { k: 'b1|1|normal', d: '1' } });
+  await w.timers.filter(t => !t.cleared).pop().f();
+  assert.equal(w.calls.filter(c => c.path === '/mode').length, before);
+  assert.ok(w.calls.some(c => c.path === '/preset'));
 });

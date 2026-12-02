@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -922,6 +922,10 @@
         "setPreset": {
           "method": "POST",
           "path": "/preset"
+        },
+        "setMode": {
+          "method": "POST",
+          "path": "/mode"
         }
       },
       "id": "rooms"

@@ -299,6 +299,7 @@ class WtcDevice extends Homey.Device {
         room: get(`measure_temperature.room${suffix}`),
         humidity: get(`measure_humidity.room${suffix}`),
         active: this._activePreset(index),
+        mode: this.getCapabilityValue(`heating_mode_set${suffix}`) || null,
         presets: {
           comfort: get(`target_temperature.comfort${suffix}`),
           normal: get(`target_temperature.normal${suffix}`),
@@ -328,7 +329,18 @@ class WtcDevice extends Homey.Device {
   async setCircuitMode(index, value) {
     await this._write(index === 2 ? 'heating_mode_set2' : 'heating_mode_set', value);
     this._notifyCircuits();
+    // the controller needs a moment to apply the new mode: read the status again shortly after
+    this.homey.setTimeout(() => this._refreshStatus(index).catch(err => this.log('Status refresh failed', err.message)), 3000);
     return true;
+  }
+
+  async _refreshStatus(index) {
+    if (this._stopped) return;
+    const ids = index === 2 ? ['heating_status_2', 'heating_mode_2', 'room_setpoint_2'] : ['heating_status', 'heating_mode', 'room_setpoint'];
+    const regs = REGISTERS.filter(r => ids.includes(r.id));
+    const results = await this._client.read(regs);
+    await this._apply(regs, results, 0);
+    this._notifyCircuits();
   }
 
   _state(id) {

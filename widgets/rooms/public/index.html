@@ -22,6 +22,11 @@
     .val.pending { opacity: .6; }
     button { width: 34px; height: 34px; border-radius: 50%; border: 0; font-size: 20px; line-height: 1; background: rgba(128,128,128,.28); color: inherit; cursor: pointer; }
     button:disabled { opacity: .35; cursor: default; }
+    .radio { width: 22px; height: 22px; padding: 0; margin-right: 8px; border: 2px solid rgba(128,128,128,.7); background: transparent; flex: none; }
+    .radio.on { background: var(--homey-color-blue-500, #2e7bff); border-color: var(--homey-color-blue-500, #2e7bff); box-shadow: inset 0 0 0 4px var(--homey-background-color, #fff); }
+    .left { display: flex; align-items: center; }
+    .modebar { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; font-size: 13px; }
+    select { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 0; background: rgba(128,128,128,.22); color: inherit; font-size: 14px; }
     .msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
     .err { color: var(--homey-color-red-500, #e5484d); }
     .hint { opacity: .7; }
@@ -38,12 +43,17 @@
     const T = NL ? {
       comfort: 'Comfort', normal: 'Normaal', reduced: 'Verlaagd', active: 'actief',
       measured: 'gemeten', noWrite: 'Aanpassen staat uit: zet "Wijzigingen op de ketel toestaan" aan in de app-instellingen.',
-      saving: 'Opslaan…', saved: 'Opgeslagen', none: 'Geen ketel gevonden', offline: 'Ketel niet bereikbaar'
+      saving: 'Opslaan…', saved: 'Opgeslagen', none: 'Geen ketel gevonden', offline: 'Ketel niet bereikbaar',
+      mode: 'Modus', standby: 'Standby', time_program_1: 'Tijdprogramma 1', time_program_2: 'Tijdprogramma 2', time_program_3: 'Tijdprogramma 3', summer: 'Zomer',
+      hint: 'Rondje = modus vastzetten. − en + wijzigen alleen de temperatuur, niet de modus.', switching: 'Modus wijzigen…'
     } : {
       comfort: 'Comfort', normal: 'Normal', reduced: 'Reduced', active: 'active',
       measured: 'measured', noWrite: 'Changing is off: enable "Allow changes on the boiler" in the app settings.',
-      saving: 'Saving…', saved: 'Saved', none: 'No boiler found', offline: 'Boiler not reachable'
+      saving: 'Saving…', saved: 'Saved', none: 'No boiler found', offline: 'Boiler not reachable',
+      mode: 'Mode', standby: 'Standby', time_program_1: 'Time program 1', time_program_2: 'Time program 2', time_program_3: 'Time program 3', summer: 'Summer',
+      hint: 'Circle = fix the mode. − and + only change the temperature, not the mode.', switching: 'Changing mode…'
     };
+    const MODES = ['standby', 'time_program_1', 'time_program_2', 'time_program_3', 'summer', 'comfort', 'normal', 'reduced'];
     const STEP = 0.5, MIN = 5, MAX = 30, SEND_AFTER_MS = 1500, REFRESH_MS = 20000;
     let Homey, state = [], pending = {}, timers = {};
 
@@ -61,12 +71,16 @@
             `<div class="now">${fmt(c.room)}°` +
             (typeof c.humidity === 'number' ? `<span class="hum">${fmt(c.humidity)} %</span>` : '') +
             `</div></div>`;
+          const dis0 = !boiler.allowWrite || !boiler.available ? 'disabled' : '';
+          html += `<div class="modebar"><span>${T.mode}</span><select ${dis0} data-mode-select="${esc(boiler.id)}|${c.index}">` +
+            MODES.map(m => `<option value="${m}"${c.mode === m ? ' selected' : ''}>${T[m]}</option>`).join('') + `</select></div>`;
           for (const p of ['comfort', 'normal', 'reduced']) {
             const k = key(boiler.id, c.index, p);
             const shown = pending[k] !== undefined ? pending[k] : c.presets[p];
             const dis = !boiler.allowWrite || !boiler.available ? 'disabled' : '';
-            html += `<div class="row${c.active === p ? ' active' : ''}"><div class="label">${T[p]}` +
-              (c.active === p ? `<small>• ${T.active}</small>` : '') + `</div>` +
+            html += `<div class="row${c.active === p ? ' active' : ''}"><div class="left">` +
+              `<button ${dis} class="radio${c.mode === p ? ' on' : ''}" data-radio="${esc(boiler.id)}|${c.index}|${p}" aria-label="${T[p]}"></button>` +
+              `<div class="label">${T[p]}` + (c.active === p ? `<small>• ${T.active}</small>` : '') + `</div></div>` +
               `<div class="ctl"><button ${dis} data-k="${esc(k)}" data-d="-1">−</button>` +
               `<div class="val${pending[k] !== undefined ? ' pending' : ''}">${fmt(shown)}°</div>` +
               `<button ${dis} data-k="${esc(k)}" data-d="1">+</button></div></div>`;
@@ -75,6 +89,7 @@
         }
         if (!boiler.available) setMsg(T.offline, true);
         else if (!boiler.allowWrite) setMsg(T.noWrite, false);
+        else if (!document.getElementById('msg').textContent) setMsg(T.hint, false);
       }
       el.innerHTML = html;
       resize();
@@ -124,6 +139,22 @@
       render();
     }
 
+    async function sendMode(id, circuit, mode) {
+      setMsg(T.switching, false);
+      try {
+        const result = await Homey.api('POST', '/mode', { id, circuit: Number(circuit), mode });
+        state = state.map(b => (b.id === result.id ? result : b));
+        setMsg(T.saved, false);
+        // the controller needs a moment before the active mode changes: look again
+        setTimeout(refresh, 5000);
+        setTimeout(refresh, 15000);
+      } catch (err) {
+        setMsg(String((err && err.message) || err), true);
+        await refresh();
+      }
+      render();
+    }
+
     async function refresh() {
       if (Object.keys(pending).length) return; // do not overwrite a value that is being changed
       try {
@@ -138,7 +169,20 @@
       Homey = h;
       document.getElementById('content').addEventListener('click', e => {
         const b = e.target.closest('button');
-        if (b && !b.disabled) bump(b.dataset.k, Number(b.dataset.d));
+        if (!b || b.disabled) return;
+        if (b.dataset.radio) {
+          const [id, circuit, mode] = b.dataset.radio.split('|');
+          sendMode(id, circuit, mode);
+        } else if (b.dataset.k) {
+          bump(b.dataset.k, Number(b.dataset.d));
+        }
+      });
+      document.getElementById('content').addEventListener('change', e => {
+        const sel = e.target;
+        if (sel && sel.dataset && sel.dataset.modeSelect) {
+          const [id, circuit] = sel.dataset.modeSelect.split('|');
+          sendMode(id, circuit, sel.value);
+        }
       });
       refresh().then(() => Homey.ready({ height: document.body.scrollHeight + 4 }));
       setInterval(refresh, REFRESH_MS);

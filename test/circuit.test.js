@@ -303,3 +303,18 @@ test('widget: the manifest declares it and the files exist', () => {
   assert.equal(appJson.compatibility, '>=12.3.0');
   for (const f of ['api.js', 'public/index.html', 'widget.compose.json']) assert.ok(fs.existsSync(`${__dirname}/../widgets/rooms/${f}`), f);
 });
+
+test('widget: the mode of a circuit can be changed and is part of the state', async () => {
+  const widget = require('../widgets/rooms/api');
+  const { boiler, main, stop } = await setup();
+  try {
+    await main._poll();
+    const before = await widget.getState({ homey: main.homey });
+    assert.ok('mode' in before[0].circuits[0]);
+    const after = await widget.setMode({ homey: main.homey, body: { id: 'mac-1', circuit: 2, mode: 'reduced' } });
+    assert.deepEqual(boiler.writes, ['030201253302000108']); // circuit 2 mode "reduced" (8)
+    assert.equal(after.circuits[1].mode, 'reduced');
+    await assert.rejects(widget.setMode({ homey: main.homey, body: { id: 'mac-1', circuit: 3, mode: 'reduced' } }));
+    await assert.rejects(widget.setMode({ homey: main.homey, body: { id: 'mac-1', circuit: 1, mode: 'nonsense' } }));
+  } finally { await stop(); }
+});
