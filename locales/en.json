@@ -92,6 +92,8 @@
     "measured_comfort": "Measured temperature {{circuit}} (comfort)",
     "measured_normal": "Measured temperature {{circuit}} (normal)",
     "measured_reduced": "Measured temperature {{circuit}} (reduced)",
+    "dhw_normal": "Hot water set point (normal)",
+    "dhw_reduced": "Hot water set point (reduced)",
     "setpoint": "Current room set point {{circuit}}",
     "status": "Status {{circuit}}"
   },

@@ -350,3 +350,24 @@ test('the flow card sets the active set point from a number: rounded to 0.5, not
     await assert.rejects(circuits[0].setSetpoint('x'));
   } finally { await stop(); }
 });
+
+test('hot water set points: read from the boiler, written through the widget, and paired with the measured hot water temperature', async () => {
+  const widget = require('../widgets/rooms/api');
+  const { boiler, main, stop } = await setup();
+  try {
+    await main._poll();
+    assert.equal(main.getCapabilityValue('target_temperature.dhw'), 40, '0x0190 from the table sample');
+    assert.equal(main.getCapabilityValue('target_temperature.dhw_reduced'), 40);
+    // Homey pairs target_temperature.dhw with measure_temperature.dhw (same dot suffix)
+    assert.ok(main.hasCapability('measure_temperature.dhw'));
+    const [state] = await widget.getState({ homey: main.homey });
+    assert.deepEqual(Object.keys(state.dhw), ['temp', 'target', 'normal', 'reduced']);
+    assert.equal(state.dhw.normal, 40);
+
+    const after = await widget.setDhw({ homey: main.homey, body: { id: 'mac-1', preset: 'reduced', value: 45 } });
+    assert.deepEqual(boiler.writes, ['0303002538020002 01c2'.replace(' ', '')]); // MI 03, OX 2538, 45.0 degC
+    assert.equal(after.dhw.reduced, 45);
+    await assert.rejects(widget.setDhw({ homey: main.homey, body: { id: 'mac-1', preset: 'reduced', value: 99 } }));
+    await assert.rejects(widget.setDhw({ homey: main.homey, body: { id: 'mac-1', preset: 'comfort', value: 45 } }));
+  } finally { await stop(); }
+});

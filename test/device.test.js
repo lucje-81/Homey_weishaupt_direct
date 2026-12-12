@@ -436,7 +436,7 @@ test('migration: an older device gets the new capabilities, circuit 2 only when 
 });
 
 test('the settings registers are not read while "allow changes" is off, and are read when it is on', async () => {
-  const SETTINGS_OX = ['2533', '261e', '253b', '253a', '2539'];
+  const SETTINGS_OX = ['2533', '261e', '253b', '253a', '2539', '2538'];
   const off = await setup();
   try {
     await off.device._poll();

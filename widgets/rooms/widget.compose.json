@@ -18,6 +18,10 @@
     "setMode": {
       "method": "POST",
       "path": "/mode"
+    },
+    "setDhw": {
+      "method": "POST",
+      "path": "/dhw"
     }
   }
 }

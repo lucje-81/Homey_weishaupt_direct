@@ -432,6 +432,8 @@
         "target_temperature.reduced2",
         "measure_temperature.flow_target",
         "measure_temperature.dhw_target",
+        "target_temperature.dhw",
+        "target_temperature.dhw_reduced",
         "system_pressure",
         "flow_rate",
         "heat_yesterday_total",
@@ -636,6 +638,26 @@
             "en": "Measured temperature circuit 2 (reduced)",
             "nl": "Gemeten temperatuur kring 2 (verlaagd)"
           }
+        },
+        "target_temperature.dhw": {
+          "title": {
+            "en": "Hot water set point (normal)",
+            "nl": "Warmwater instelpunt (normaal)"
+          },
+          "min": 10,
+          "max": 65,
+          "step": 1,
+          "uiComponent": "thermostat"
+        },
+        "target_temperature.dhw_reduced": {
+          "title": {
+            "en": "Hot water set point (reduced)",
+            "nl": "Warmwater instelpunt (verlaagd)"
+          },
+          "min": 10,
+          "max": 65,
+          "step": 1,
+          "uiComponent": "thermostat"
         }
       },
       "pair": [
@@ -963,6 +985,10 @@
         "setMode": {
           "method": "POST",
           "path": "/mode"
+        },
+        "setDhw": {
+          "method": "POST",
+          "path": "/dhw"
         }
       },
       "id": "rooms"

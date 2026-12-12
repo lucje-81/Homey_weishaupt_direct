@@ -26,6 +26,16 @@ module.exports = {
     return device.getWidgetState();
   },
 
+  /** Body: { id, preset: 'normal'|'reduced', value: number } */
+  async setDhw({ homey, body }) {
+    const { id, preset, value } = body || {};
+    const device = findBoiler(homey, id);
+    const n = Number(value);
+    if (!Number.isFinite(n)) throw new Error('Invalid temperature');
+    await device.setDhwTemperature(preset, n);
+    return device.getWidgetState();
+  },
+
   /** Body: { id, circuit: 1|2, mode: 'standby'|'time_program_1'|...|'comfort'|'normal'|'reduced' } */
   async setMode({ homey, body }) {
     const { id, circuit, mode } = body || {};

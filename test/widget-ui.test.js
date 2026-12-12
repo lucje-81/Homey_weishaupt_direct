@@ -33,6 +33,7 @@ function load(state, { language = 'nl-BE', apiFails = false } = {}) {
       if (apiFails) throw new Error('Not allowed');
       const b = JSON.parse(JSON.stringify(state[0]));
       if (path === '/mode') b.circuits.find(c => c.index === body.circuit).mode = body.mode;
+      else if (path === '/dhw') b.dhw[body.preset] = body.value;
       else b.circuits.find(c => c.index === body.circuit).presets[body.preset] = body.value;
       return [b][0];
     }
@@ -42,6 +43,7 @@ function load(state, { language = 'nl-BE', apiFails = false } = {}) {
 
 const STATE = [{
   id: 'b1', name: 'Boiler', available: true, allowWrite: true,
+  dhw: { temp: 50.6, target: 50, normal: 50, reduced: 40 },
   circuits: [
     { index: 1, name: 'Radiatoren', room: 22.4, humidity: null, active: 'normal', mode: 'normal', presets: { comfort: 22, normal: 21, reduced: 18 } },
     { index: 2, name: 'Vloer', room: 22, humidity: 45, active: 'comfort', mode: 'time_program_1', presets: { comfort: 21, normal: 20, reduced: 17 } }
@@ -125,4 +127,22 @@ test('widget page: the circle fixes the mode, the drop-down offers all modes, an
   await w.timers.filter(t => !t.cleared).pop().f();
   assert.equal(w.calls.filter(c => c.path === '/mode').length, before);
   assert.ok(w.calls.some(c => c.path === '/preset'));
+});
+
+test('widget page: hot water block with measured temperature and the two set points in steps of 1 K', async () => {
+  const w = load(STATE);
+  w.sandbox.onHomeyReady(w.Homey);
+  await new Promise(r => setImmediate(r));
+  const out = w.els.content.innerHTML;
+  assert.ok(out.includes('Warm water') && out.includes('50,6°') && out.includes('doel 50,0°'));
+  assert.ok(out.includes('50°') && out.includes('40°'));
+
+  w.els.content.listeners.click({ target: { closest: () => ({ disabled: false, dataset: { k: 'b1|dhw|reduced', d: '1' } }) } });
+  w.els.content.listeners.click({ target: { closest: () => ({ disabled: false, dataset: { k: 'b1|dhw|reduced', d: '1' } }) } });
+  assert.ok(w.els.content.innerHTML.includes('42°'), 'two clicks of 1 K');
+  await w.timers.filter(t => !t.cleared).pop().f();
+  const post = w.calls.find(c => c.method === 'POST');
+  assert.equal(post.path, '/dhw');
+  assert.deepEqual(JSON.parse(JSON.stringify(post.body)), { id: 'b1', preset: 'reduced', value: 42 });
+  assert.ok(w.els.content.innerHTML.includes('42°'));
 });

@@ -191,7 +191,15 @@ test('write encoders: only known values, temperatures rounded to 0.5 K and limit
   for (const bad of [4.9, 30.1, 0, -5, 100, NaN, Infinity, 'abc', undefined]) {
     assert.throws(() => enc('target_temperature.comfort', bad), RangeError, `temperature ${String(bad)}`);
   }
-  assert.equal(Object.keys(WRITABLE).length, 9);
+  // hot water: step 1 K, 10..65 degC
+  assert.equal(enc('target_temperature.dhw', 50), 500);
+  assert.equal(enc('target_temperature.dhw', 48.6), 490, 'rounded to whole degrees');
+  assert.equal(enc('target_temperature.dhw_reduced', 10), 100);
+  assert.equal(enc('target_temperature.dhw_reduced', 65), 650);
+  for (const bad of [9.4, 65.6, 0, -5, 90, NaN, 'abc', undefined]) {
+    assert.throws(() => enc('target_temperature.dhw', bad), RangeError, `hot water ${String(bad)}`);
+  }
+  assert.equal(Object.keys(WRITABLE).length, 11);
 });
 
 test('i18n.format fills {{tokens}} and leaves unknown ones alone', () => {

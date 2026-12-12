@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { CapiClient } = require('../../lib/capi');
-const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
+const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, DHW_TARGET_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
 const { translate } = require('../../lib/i18n');
 const manifest = require('../../app.json');
 
@@ -86,6 +86,8 @@ class WtcDevice extends Homey.Device {
       ['measure_temperature.comfort', 'titles.measured_comfort', name1],
       ['measure_temperature.normal', 'titles.measured_normal', name1],
       ['measure_temperature.reduced', 'titles.measured_reduced', name1],
+      ['target_temperature.dhw', 'titles.dhw_normal', ''],
+      ['target_temperature.dhw_reduced', 'titles.dhw_reduced', ''],
       ['target_temperature.comfort', 'titles.room_comfort', name1],
       ['target_temperature.normal', 'titles.room_normal', name1],
       ['target_temperature.reduced', 'titles.room_reduced', name1],
@@ -112,7 +114,7 @@ class WtcDevice extends Homey.Device {
         const options = { title: this._t(key, { circuit }) };
         if (capability.startsWith('target_temperature.')) {
           // the dial (one room temperature at a time, chosen in the drop-down); explicit, so that an earlier 'slider' is undone
-          Object.assign(options, TARGET_TEMPERATURE_OPTIONS, { uiComponent: 'thermostat' });
+          Object.assign(options, capability.startsWith('target_temperature.dhw') ? DHW_TARGET_OPTIONS : TARGET_TEMPERATURE_OPTIONS, { uiComponent: 'thermostat' });
           try {
             await this.setCapabilityOptions(capability, options);
           } catch (err) {
@@ -317,9 +319,16 @@ class WtcDevice extends Homey.Device {
         }
       });
     }
+    const num = c => (typeof this.getCapabilityValue(c) === 'number' ? this.getCapabilityValue(c) : null);
     return {
       id: this.getData().id,
       name: this.getName(),
+      dhw: {
+        temp: num('measure_temperature.dhw'),
+        target: num('measure_temperature.dhw_target'),
+        normal: num('target_temperature.dhw'),
+        reduced: num('target_temperature.dhw_reduced')
+      },
       available: this.getAvailable(),
       allowWrite: Boolean(this.getSettings().allow_write),
       circuits
@@ -333,6 +342,13 @@ class WtcDevice extends Homey.Device {
     }
     await this._write(`target_temperature.${preset}${index === 2 ? '2' : ''}`, value);
     this._notifyCircuits();
+    return true;
+  }
+
+  /** Change the hot water set point (normal or reduced); used by the widget. */
+  async setDhwTemperature(preset, value) {
+    if (!['normal', 'reduced'].includes(preset)) throw new Error(this._t('errors.write_invalid'));
+    await this._write(preset === 'normal' ? 'target_temperature.dhw' : 'target_temperature.dhw_reduced', value);
     return true;
   }
 
