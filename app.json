@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -900,6 +900,43 @@
             "min": -30,
             "max": 60,
             "step": 0.1
+          }
+        ]
+      },
+      {
+        "id": "set_room_setpoint",
+        "title": {
+          "en": "Set room set point",
+          "nl": "Kamersetpunt instellen"
+        },
+        "titleFormatted": {
+          "en": "Set room set point to [[temperature]] °C",
+          "nl": "Kamersetpunt instellen op [[temperature]] °C"
+        },
+        "hint": {
+          "en": "Sets the room set point of the preset that is active now (comfort, normal or reduced). Accepts a number or a tag; rounded to 0.5 °C, within 5–30 °C, and not written again when unchanged.",
+          "nl": "Stelt het kamersetpunt in van de voorinstelling die nu actief is (comfort, normaal of verlaagd). Aanvaardt een getal of een tag; afgerond op 0,5 °C, tussen 5 en 30 °C, en niet opnieuw geschreven als het niet verandert."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=circuit"
+          },
+          {
+            "type": "number",
+            "name": "temperature",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "placeholder": {
+              "en": "20.5",
+              "nl": "20,5"
+            },
+            "min": 5,
+            "max": 30,
+            "step": 0.5
           }
         ]
       }

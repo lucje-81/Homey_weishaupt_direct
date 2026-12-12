@@ -8,6 +8,10 @@ class CircuitDriver extends Homey.Driver {
     this.homey.flow.getActionCard('set_room_temperature').registerRunListener(async args => {
       return args.device.setMeasuredTemperature(args.temperature);
     });
+    // Flow action: set the room set point to a number or a tag (e.g. calculated from radiator valves)
+    this.homey.flow.getActionCard('set_room_setpoint').registerRunListener(async args => {
+      return args.device.setSetpoint(args.temperature);
+    });
     this.log('Circuit driver initialised');
   }
 
