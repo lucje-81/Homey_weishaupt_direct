@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { CapiClient } = require('../../lib/capi');
-const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, DHW_TARGET_OPTIONS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
+const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, DHW_TARGET_OPTIONS, DHW_PUSH, DHW_PUSH_MIN_GAP_MS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
 const { translate } = require('../../lib/i18n');
 const manifest = require('../../app.json');
 
@@ -88,6 +88,7 @@ class WtcDevice extends Homey.Device {
       ['measure_temperature.reduced', 'titles.measured_reduced', name1],
       ['target_temperature.dhw', 'titles.dhw_normal', ''],
       ['target_temperature.dhw_reduced', 'titles.dhw_reduced', ''],
+      ['button.dhw_push', 'titles.dhw_push', ''],
       ['target_temperature.comfort', 'titles.room_comfort', name1],
       ['target_temperature.normal', 'titles.room_normal', name1],
       ['target_temperature.reduced', 'titles.room_reduced', name1],
@@ -146,6 +147,7 @@ class WtcDevice extends Homey.Device {
   }
 
   _registerWriteListeners() {
+    if (this.hasCapability('button.dhw_push')) this.registerCapabilityListener('button.dhw_push', () => this.startDhwPush());
     for (const capability of Object.keys(WRITABLE)) {
       if (!this.hasCapability(capability)) continue;
       this.registerCapabilityListener(capability, value => this._write(capability, value));
@@ -342,6 +344,31 @@ class WtcDevice extends Homey.Device {
     }
     await this._write(`target_temperature.${preset}${index === 2 ? '2' : ''}`, value);
     this._notifyCircuits();
+    return true;
+  }
+
+  /** Start a hot water push (one-off load). A command: the boiler's acknowledgement is the confirmation. */
+  async startDhwPush() {
+    if (!this.getSettings().allow_write) throw new Error(this._t('errors.write_disabled'));
+    if (this._failures > 0 || !this.getAvailable()) throw new Error(this._t('errors.unreachable'));
+    const now = Date.now();
+    if (now - (this._lastWriteAt.get('button.dhw_push') || 0) < DHW_PUSH_MIN_GAP_MS) {
+      throw new Error(this._t('errors.write_too_fast'));
+    }
+    this._lastWriteAt.set('button.dhw_push', now);
+    this.log('Start hot water push');
+    let result;
+    try {
+      result = await this._client.write(DHW_PUSH, 1);
+    } catch (err) {
+      this.error('Hot water push failed', err.message);
+      throw new Error(this._t(err.code === 'AUTH' ? 'errors.auth' : 'errors.unreachable'));
+    }
+    if (!result.ok) {
+      this.error(`Boiler refused the hot water push: ${result.error} ${result.detail || ''}`);
+      throw new Error(this._t('errors.write_rejected'));
+    }
+    this.log('Hot water push started');
     return true;
   }
 

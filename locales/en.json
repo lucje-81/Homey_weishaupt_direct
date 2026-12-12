@@ -94,6 +94,7 @@
     "measured_reduced": "Measured temperature {{circuit}} (reduced)",
     "dhw_normal": "Hot water set point (normal)",
     "dhw_reduced": "Hot water set point (reduced)",
+    "dhw_push": "Start hot water push",
     "setpoint": "Current room set point {{circuit}}",
     "status": "Status {{circuit}}"
   },

@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -434,6 +434,7 @@
         "measure_temperature.dhw_target",
         "target_temperature.dhw",
         "target_temperature.dhw_reduced",
+        "button.dhw_push",
         "system_pressure",
         "flow_rate",
         "heat_yesterday_total",
@@ -658,6 +659,12 @@
           "max": 65,
           "step": 1,
           "uiComponent": "thermostat"
+        },
+        "button.dhw_push": {
+          "title": {
+            "en": "Start hot water push",
+            "nl": "Warmwater-push starten"
+          }
         }
       },
       "pair": [
@@ -989,6 +996,10 @@
         "setDhw": {
           "method": "POST",
           "path": "/dhw"
+        },
+        "startDhwPush": {
+          "method": "POST",
+          "path": "/dhw-push"
         }
       },
       "id": "rooms"

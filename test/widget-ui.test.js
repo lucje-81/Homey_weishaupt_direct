@@ -34,6 +34,7 @@ function load(state, { language = 'nl-BE', apiFails = false } = {}) {
       const b = JSON.parse(JSON.stringify(state[0]));
       if (path === '/mode') b.circuits.find(c => c.index === body.circuit).mode = body.mode;
       else if (path === '/dhw') b.dhw[body.preset] = body.value;
+      else if (path === '/dhw-push') b.pushed = true;
       else b.circuits.find(c => c.index === body.circuit).presets[body.preset] = body.value;
       return [b][0];
     }
@@ -145,4 +146,18 @@ test('widget page: hot water block with measured temperature and the two set poi
   assert.equal(post.path, '/dhw');
   assert.deepEqual(JSON.parse(JSON.stringify(post.body)), { id: 'b1', preset: 'reduced', value: 42 });
   assert.ok(w.els.content.innerHTML.includes('42°'));
+});
+
+test('widget page: the hot water push button sends one request', async () => {
+  const w = load(STATE);
+  w.sandbox.onHomeyReady(w.Homey);
+  await new Promise(r => setImmediate(r));
+  assert.ok(w.els.content.innerHTML.includes('data-push="b1"'), 'button present');
+  w.els.content.listeners.click({ target: { closest: () => ({ disabled: false, dataset: { push: 'b1' } }) } });
+  await new Promise(r => setImmediate(r));
+  const posts = w.calls.filter(c => c.method === 'POST');
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].path, '/dhw-push');
+  assert.deepEqual(JSON.parse(JSON.stringify(posts[0].body)), { id: 'b1' });
+  assert.ok(w.els.msg.textContent.includes('Push gestart'));
 });

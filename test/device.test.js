@@ -52,7 +52,7 @@ test('first poll fills every capability from the (fake) boiler', async () => {
     assert.equal(device.getAvailable(), true);
 
     // every capability got a value (a flow rate / power of 0 is fine, undefined is not)
-    for (const cap of CAPS) assert.notEqual(device.getCapabilityValue(cap), undefined, `${cap} never set`);
+    for (const cap of CAPS.filter(c => c !== 'button.dhw_push')) assert.notEqual(device.getCapabilityValue(cap), undefined, `${cap} never set`);
 
     // all registers asked once, strictly in batches <= 5
     assert.equal(requestedVGs(boiler).length, REGISTERS.length);

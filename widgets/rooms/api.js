@@ -36,6 +36,13 @@ module.exports = {
     return device.getWidgetState();
   },
 
+  /** Body: { id } */
+  async startDhwPush({ homey, body }) {
+    const device = findBoiler(homey, (body || {}).id);
+    await device.startDhwPush();
+    return device.getWidgetState();
+  },
+
   /** Body: { id, circuit: 1|2, mode: 'standby'|'time_program_1'|...|'comfort'|'normal'|'reduced' } */
   async setMode({ homey, body }) {
     const { id, circuit, mode } = body || {};

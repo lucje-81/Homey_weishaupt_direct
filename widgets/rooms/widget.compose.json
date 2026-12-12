@@ -22,6 +22,10 @@
     "setDhw": {
       "method": "POST",
       "path": "/dhw"
+    },
+    "startDhwPush": {
+      "method": "POST",
+      "path": "/dhw-push"
     }
   }
 }

@@ -94,6 +94,7 @@
     "measured_reduced": "Gemeten temperatuur {{circuit}} (verlaagd)",
     "dhw_normal": "Warmwater instelpunt (normaal)",
     "dhw_reduced": "Warmwater instelpunt (verlaagd)",
+    "dhw_push": "Warmwater-push starten",
     "setpoint": "Huidige kamersetpoint {{circuit}}",
     "status": "Status {{circuit}}"
   },

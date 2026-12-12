@@ -117,11 +117,12 @@ test('every capability a register writes exists in app.json (driver or built-in)
   for (const id of CAPABILITY_IDS) {
     assert.ok(driverCaps.has(id), `capability ${id} is written by the code but not listed in app.json`);
   }
+  const COMMANDS = ['button.dhw_push']; // buttons are not filled from a register
   for (const id of driverCaps) {
-    assert.ok(CAPABILITY_IDS.includes(id), `capability ${id} is in app.json but never written`);
+    assert.ok(CAPABILITY_IDS.includes(id) || COMMANDS.includes(id), `capability ${id} is in app.json but never written`);
     const base = id.split('.')[0];
     const custom = Object.keys(appJson.capabilities);
-    const builtIn = ['measure_temperature', 'measure_humidity', 'measure_power', 'alarm_generic', 'target_temperature'];
+    const builtIn = ['measure_temperature', 'measure_humidity', 'measure_power', 'alarm_generic', 'target_temperature', 'button'];
     assert.ok(custom.includes(id) || builtIn.includes(base), `capability ${id} is neither custom nor built-in`);
   }
   // sub-capabilities need a title

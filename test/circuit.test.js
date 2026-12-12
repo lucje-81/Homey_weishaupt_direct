@@ -371,3 +371,37 @@ test('hot water set points: read from the boiler, written through the widget, an
     await assert.rejects(widget.setDhw({ homey: main.homey, body: { id: 'mac-1', preset: 'comfort', value: 45 } }));
   } finally { await stop(); }
 });
+
+function requestedVGsOf(boiler) {
+  return boiler.requests.flatMap(r => {
+    const capi = JSON.parse(r.body).CAPI;
+    return Array.from({ length: capi.NN }, (_, i) => capi[`N${String(i + 1).padStart(2, '0')}`].VG);
+  });
+}
+
+test('hot water push: one write of 1, only when changes are allowed, not more often than every 30 s, never polled', async () => {
+  const widget = require('../widgets/rooms/api');
+  const { boiler, main, stop } = await setup();
+  try {
+    await main._poll();
+    assert.equal(requestedVGsOf(boiler).filter(vg => vg.slice(6, 10) === '2549').length, 0, 'the push register is never read');
+    await widget.startDhwPush({ homey: main.homey, body: { id: 'mac-1' } });
+    assert.deepEqual(boiler.writes, ['030300254902000101']);
+    await assert.rejects(widget.startDhwPush({ homey: main.homey, body: { id: 'mac-1' } }), /Wacht|Wait|snel|fast/i, 'too soon');
+    assert.equal(boiler.writes.length, 1);
+    await assert.rejects(widget.startDhwPush({ homey: main.homey, body: { id: 'nope' } }));
+
+    main._lastWriteAt.set('button.dhw_push', 0); // 30 s later
+    boiler.writeMode = 'reject';
+    await assert.rejects(widget.startDhwPush({ homey: main.homey, body: { id: 'mac-1' } }), 'a refusal by the boiler is an error');
+  } finally { await stop(); }
+});
+
+test('hot water push: refused while changes are switched off', async () => {
+  const { boiler, main, stop } = await setup();
+  try {
+    await main.setSettings({ allow_write: false });
+    await assert.rejects(main.startDhwPush());
+    assert.deepEqual(boiler.writes, []);
+  } finally { await stop(); }
+});
