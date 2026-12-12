@@ -334,3 +334,19 @@ test('widget: under a time program the active preset comes from the status, else
     assert.ok('actualMode' in state.circuits[0]);
   } finally { await stop(); }
 });
+
+test('the flow card sets the active set point from a number: rounded to 0.5, not written again when unchanged', async () => {
+  const { boiler, main, circuits, stop } = await setup();
+  try {
+    await main._poll();
+    await circuits[0].setSetpoint(22.3); // status 81 (normal) -> normal register, 22.5 C
+    assert.deepEqual(boiler.writes, ['030200253a02000200e1']);
+    await circuits[0].setCapabilityValue('target_temperature', 22.5); // what the controller reports back
+    await circuits[0].setSetpoint(22.4); // also 22.5: nothing to write
+    assert.equal(boiler.writes.length, 1);
+    main._lastWriteAt.clear(); // the 60 s gap between writes
+    await circuits[0].setSetpoint(40); // kept within 5..30
+    assert.equal(boiler.writes[1], '030200253a020002012c');
+    await assert.rejects(circuits[0].setSetpoint('x'));
+  } finally { await stop(); }
+});

@@ -102,6 +102,19 @@ class CircuitDevice extends Homey.Device {
   }
 
   /** The measured room temperature from a Homey sensor (flow action or linked sensor); overrides the boiler's own value. */
+  /**
+   * Flow: set the room set point (of the preset that is active now) to a number, tags allowed.
+   * Rounded to 0.5 and kept within 5..30; the same value as now is not written again.
+   */
+  async setSetpoint(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) throw new Error('Invalid temperature');
+    const v = Math.round(Math.min(30, Math.max(5, n)) * 2) / 2;
+    if (this.getCapabilityValue('target_temperature') === v) return true;
+    await this._boiler().setRoomTemperature(this._index, v);
+    return true;
+  }
+
   async setMeasuredTemperature(value) {
     const n = Number(value);
     if (!Number.isFinite(n) || n < -30 || n > 60) throw new Error('Invalid temperature');
