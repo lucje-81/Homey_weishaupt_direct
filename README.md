@@ -106,6 +106,8 @@ Een warmwater-push (`03/00/2549/02`, schrijf 1) laat de ketel eenmalig het warm 
 
 Het ketelapparaat toont zijn waarden in vaste volgorde: eerst de ketelgegevens per soort (status, temperaturen, druk en vermogen, opbrengst, storing en systeemmodus), dan kring 2 (vloerverwarming), dan kring 1 (radiatoren) en tot slot het warm water. Homey kan een volgorde niet wijzigen. Daarom verwijdert en herplaatst een bestaand apparaat zijn waarden eenmalig bij de eerste start na de update. De Insights-historie van die waarden begint daarna opnieuw; de eerste poll vult de waarden weer.
 
+Homey koppelt een gemeten temperatuur aan een instelpunt met hetzelfde achtervoegsel, toont ze dan in de draaiknop en laat de losse tegel weg. De warmwatertemperatuur staat daarom twee keer op het ketelapparaat: gekoppeld aan het instelpunt (`measure_temperature.dhw`) en als losse tegel *Warmwatertemperatuur (gemeten)* (`measure_temperature.dhw_actual`).
+
 ## Beperkingen
 
 * Alleen lezen. De tabel kent ook schrijfopdrachten (bv. warmwater-push), die zijn bewust niet ingebouwd.

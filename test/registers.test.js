@@ -46,7 +46,7 @@ test('decodes the sample answers from the table to sensible values', () => {
   assert.deepEqual(sample('boiler_temp'), { 'measure_temperature.boiler': 17.0 }); // 0x00aa
   assert.deepEqual(sample('flow_temp'), { 'measure_temperature.flow': 56.2 }); // 0x0232
   assert.deepEqual(sample('outdoor_temp'), { 'measure_temperature.outdoor': 8.8 }); // 0x0058
-  assert.deepEqual(sample('dhw_temp'), { 'measure_temperature.dhw': 57.8 }); // 0x0242
+  assert.deepEqual(sample('dhw_temp'), { 'measure_temperature.dhw': 57.8, 'measure_temperature.dhw_actual': 57.8 }); // 0x0242; the second one has a tile of its own
   assert.deepEqual(sample('system_pressure'), { system_pressure: 1.22 }); // 0x007a
   assert.deepEqual(sample('heat_yesterday_total'), { heat_yesterday_total: 14.22 }); // 0x058e
   assert.deepEqual(sample('heat_yesterday_heating'), { heat_yesterday_heating: 10.78 }); // 0x0436

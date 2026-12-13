@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -443,6 +443,7 @@
         "measure_temperature.reduced",
         "measure_temperature.dhw",
         "measure_temperature.dhw_target",
+        "measure_temperature.dhw_actual",
         "target_temperature.dhw",
         "target_temperature.dhw_reduced",
         "button.dhw_push"
@@ -664,6 +665,12 @@
           "title": {
             "en": "Start hot water push",
             "nl": "Warmwater-push starten"
+          }
+        },
+        "measure_temperature.dhw_actual": {
+          "title": {
+            "en": "Hot water temperature (measured)",
+            "nl": "Warmwatertemperatuur (gemeten)"
           }
         }
       },

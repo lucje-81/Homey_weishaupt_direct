@@ -86,6 +86,7 @@ class WtcDevice extends Homey.Device {
       ['measure_temperature.comfort', 'titles.measured_comfort', name1],
       ['measure_temperature.normal', 'titles.measured_normal', name1],
       ['measure_temperature.reduced', 'titles.measured_reduced', name1],
+      ['measure_temperature.dhw_actual', 'titles.dhw_actual', ''],
       ['target_temperature.dhw', 'titles.dhw_normal', ''],
       ['target_temperature.dhw_reduced', 'titles.dhw_reduced', ''],
       ['button.dhw_push', 'titles.dhw_push', ''],
