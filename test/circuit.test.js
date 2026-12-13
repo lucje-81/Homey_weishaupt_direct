@@ -405,3 +405,21 @@ test('hot water push: refused while changes are switched off', async () => {
     assert.deepEqual(boiler.writes, []);
   } finally { await stop(); }
 });
+
+test('the tiles of the boiler device are put in the wanted order once; a second start leaves them alone', async () => {
+  const { CAPABILITY_ORDER } = require('../lib/registers');
+  const { main, stop } = await setup({ capabilities: [...CAPS].reverse() }); // an older, mixed-up order
+  try {
+    assert.deepEqual(main.getCapabilities(), CAPABILITY_ORDER);
+    assert.equal(main.getStoreValue('capabilityLayout'), 2);
+    main._caps.delete('measure_temperature.room');
+    await main._ensureCapabilities(); // the layout is already marked as done: no second re-order
+    assert.equal(main.getCapabilities().at(-1), 'measure_temperature.room', 'only the missing one is added, at the end');
+  } finally { await stop(); }
+});
+
+test('the order list equals the capability list of the driver and has the hot water temperature in the hot water block', () => {
+  const { CAPABILITY_ORDER } = require('../lib/registers');
+  assert.deepEqual(CAPABILITY_ORDER, appJson.drivers.find(d => d.id === 'wtc').capabilities);
+  assert.ok(CAPABILITY_ORDER.indexOf('measure_temperature.dhw') > CAPABILITY_ORDER.indexOf('measure_temperature.reduced'));
+});

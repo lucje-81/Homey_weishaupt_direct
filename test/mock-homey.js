@@ -66,6 +66,7 @@ class Device {
   async setSettings(o) { Object.assign(this._settings, o); }
   getData() { return this._data; }
   hasCapability(c) { return this._caps.has(c); }
+  getCapabilities() { return Array.from(this._caps.keys()); }
   async setCapabilityValue(c, v) {
     if (!this._caps.has(c)) throw new Error(`no capability ${c}`);
     this._caps.set(c, v);
@@ -76,6 +77,8 @@ class Device {
     this._options.set(c, o);
   }
   getCapabilityOptions(c) { return this._options.get(c); }
+  getStoreValue(k) { return this._store ? this._store.get(k) : undefined; }
+  async setStoreValue(k, v) { (this._store = this._store || new Map()).set(k, v); }
   async addCapability(c) { this._caps.set(c, undefined); }
   async removeCapability(c) { this._caps.delete(c); }
   registerCapabilityListener(c, fn) { this._listeners.set(c, fn); }

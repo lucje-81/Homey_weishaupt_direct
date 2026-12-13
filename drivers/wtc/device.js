@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { CapiClient } = require('../../lib/capi');
-const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, TARGET_TEMPERATURE_OPTIONS, DHW_TARGET_OPTIONS, DHW_PUSH, DHW_PUSH_MIN_GAP_MS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
+const { REGISTERS, CIRCUIT2_CAPABILITIES, WRITABLE, CAPABILITY_ORDER, CAPABILITY_LAYOUT_VERSION, TARGET_TEMPERATURE_OPTIONS, DHW_TARGET_OPTIONS, DHW_PUSH, DHW_PUSH_MIN_GAP_MS, PRESET_BY_STATUS, PRESET_BY_MODE, toU } = require('../../lib/registers');
 const { translate } = require('../../lib/i18n');
 const manifest = require('../../app.json');
 
@@ -134,6 +134,7 @@ class WtcDevice extends Homey.Device {
   /** Devices paired with an older version get the capabilities that were added later (circuit 2 only if present). */
   async _ensureCapabilities() {
     const hasCircuit2 = this.hasCapability('measure_temperature.flow2');
+    await this._applyCapabilityOrder(hasCircuit2);
     for (const capability of DRIVER_CAPABILITIES) {
       if (this.hasCapability(capability)) continue;
       if (CIRCUIT2_CAPABILITIES.includes(capability) && !hasCircuit2) continue;
@@ -144,6 +145,29 @@ class WtcDevice extends Homey.Device {
         this.error(`Could not add capability ${capability}`, err.message);
       }
     }
+  }
+
+  /**
+   * Homey keeps capabilities in the order in which they were added and has no way to move one. Once per layout
+   * version the capabilities of this app are therefore removed and added again in the wanted order. Values
+   * (and Insights history) of these capabilities start again; the next poll fills them.
+   */
+  async _applyCapabilityOrder(hasCircuit2) {
+    if (this.getStoreValue('capabilityLayout') === CAPABILITY_LAYOUT_VERSION) return;
+    const wanted = CAPABILITY_ORDER.filter(c => hasCircuit2 || !CIRCUIT2_CAPABILITIES.includes(c));
+    const mine = this.getCapabilities().filter(c => CAPABILITY_ORDER.includes(c));
+    const inOrder = mine.length === wanted.length && mine.every((c, i) => c === wanted[i]);
+    if (!inOrder && mine.length > 0) {
+      this.log('Putting the capabilities in the new order');
+      try {
+        for (const c of mine) await this.removeCapability(c);
+        for (const c of wanted) await this.addCapability(c);
+      } catch (err) {
+        this.error('Could not re-order the capabilities', err.message);
+        return; // the missing ones are added by _ensureCapabilities; the order is tried again at the next start
+      }
+    }
+    await this.setStoreValue('capabilityLayout', CAPABILITY_LAYOUT_VERSION);
   }
 
   _registerWriteListeners() {
