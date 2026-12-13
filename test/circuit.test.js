@@ -423,3 +423,16 @@ test('the order list equals the capability list of the driver and has the hot wa
   assert.deepEqual(CAPABILITY_ORDER, appJson.drivers.find(d => d.id === 'wtc').capabilities);
   assert.ok(CAPABILITY_ORDER.indexOf('measure_temperature.dhw') > CAPABILITY_ORDER.indexOf('measure_temperature.reduced'));
 });
+
+test('a fixed mode decides which room temperature the flow card changes, also at the heating limit', async () => {
+  const { boiler, main, circuits, stop } = await setup({ status: 67 }); // 67: not comfort/normal/reduced (e.g. heating limit)
+  try {
+    await main._poll();
+    assert.equal(main._activePreset(1), null);
+    await main.setCapabilityValue('heating_mode_set', 'comfort');
+    assert.equal(main._activePreset(1), 'comfort');
+    boiler.writes.length = 0;
+    await circuits[0].setSetpoint(23.5);
+    assert.deepEqual(boiler.writes, ['030200253b02000200eb']); // comfort register, 23.5 C
+  } finally { await stop(); }
+});
