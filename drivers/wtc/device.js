@@ -279,6 +279,10 @@ class WtcDevice extends Homey.Device {
    */
   _activePreset(index) {
     const suffix = index === 2 ? '2' : '';
+    // a fixed mode (comfort / normal / reduced chosen by hand) always uses that room temperature, also while the
+    // status says something else, such as the heating limit when the room is already warm enough
+    const fixed = this.getCapabilityValue(`heating_mode_set${suffix}`);
+    if (['comfort', 'normal', 'reduced'].includes(fixed)) return fixed;
     const status = this._raw.get(index === 2 ? 'heating_status_2' : 'heating_status');
     // a real status that is not comfort/normal/reduced (frost protection, summer ...) means: nothing to change
     if (status !== undefined && status !== null && status !== 255) return PRESET_BY_STATUS[status] || null;
