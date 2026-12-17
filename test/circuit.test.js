@@ -436,3 +436,14 @@ test('a fixed mode decides which room temperature the flow card changes, also at
     assert.deepEqual(boiler.writes, ['030200253b02000200eb']); // comfort register, 23.5 C
   } finally { await stop(); }
 });
+
+test('flow action: hot water push on the boiler device', async () => {
+  const WtcDriver = require('../drivers/wtc/driver');
+  const driver = new WtcDriver();
+  driver.homey = new Homey.MockHomey();
+  await driver.onInit();
+  assert.equal(appJson.flow.actions.find(a => a.id === 'start_dhw_push').args[0].filter, 'driver_id=wtc');
+  let called = 0;
+  await Homey.flowListeners.start_dhw_push({ device: { startDhwPush: async () => { called++; return true; } } });
+  assert.equal(called, 1);
+});

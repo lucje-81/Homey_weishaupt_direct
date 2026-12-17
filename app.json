@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.11.2",
+  "version": "1.12.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -973,6 +973,24 @@
             "min": 5,
             "max": 30,
             "step": 0.5
+          }
+        ]
+      },
+      {
+        "id": "start_dhw_push",
+        "title": {
+          "en": "Start hot water push",
+          "nl": "Warmwater-push starten"
+        },
+        "hint": {
+          "en": "Starts a one-off hot water load on the boiler (not more often than every 30 s). Needs 'Allow changes on the boiler'.",
+          "nl": "Start een eenmalige warmwaterlading op de ketel (niet vaker dan om de 30 s). Vraagt dat 'Wijzigingen op de ketel toestaan' aanstaat."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wtc"
           }
         ]
       }
