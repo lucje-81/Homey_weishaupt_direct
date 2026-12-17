@@ -102,6 +102,9 @@ Het instelpunt van het sanitaire warm water is instelbaar voor *Normaal* (`03/00
 
 Een warmwater-push (`03/00/2549/02`, schrijf 1) laat de ketel eenmalig het warm water opwarmen. De knop *Warmwater-push starten* staat op het ketelapparaat (bruikbaar in flows) en onderaan het blok *Warm water* van de widget. De ketel staat dit maximaal om de 30 seconden toe. Het is een commando: de app leest de waarde niet uit en beschouwt de bevestiging van de ketel als voldoende. Werkt alleen als *Wijzigingen op de ketel toestaan* aanstaat.
 
+
+Vanaf versie 1.12.0 is er ook een flow-actie **Warmwater-push starten** op het ketelapparaat, bv. voor een push op vaste tijden of na het douchen.
+
 ## Volgorde van de tegels (vanaf versie 1.11.0)
 
 Het ketelapparaat toont zijn waarden in vaste volgorde: eerst de ketelgegevens per soort (status, temperaturen, druk en vermogen, opbrengst, storing en systeemmodus), dan kring 2 (vloerverwarming), dan kring 1 (radiatoren) en tot slot het warm water. Homey kan een volgorde niet wijzigen. Daarom verwijdert en herplaatst een bestaand apparaat zijn waarden eenmalig bij de eerste start na de update. De Insights-historie van die waarden begint daarna opnieuw; de eerste poll vult de waarden weer.

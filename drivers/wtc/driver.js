@@ -10,6 +10,8 @@ const ALL_CAPABILITIES = manifest.drivers.find(d => d.id === 'wtc').capabilities
 
 class WtcDriver extends Homey.Driver {
   async onInit() {
+    // Flow action: start a one-off hot water load (same as the button on the device)
+    this.homey.flow.getActionCard('start_dhw_push').registerRunListener(async args => args.device.startDhwPush());
     this.log('WTC driver initialised');
   }
 
