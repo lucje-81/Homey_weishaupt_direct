@@ -128,3 +128,7 @@ Homey koppelt een gemeten temperatuur aan een instelpunt met hetzelfde achtervoe
 
 * Community-tabel "Weishaupt CAPI CanApiJson table": https://github.com/BorgNumberOne/Weishaupt_CanApiJson
 * Uitleg van het protocol: https://community.home-assistant.io/t/weishaupt-wtc-weishaupt-capi-vg-canapijson/997400
+
+## Flowkaart: buitentemperatuur is veranderd (vanaf 1.12.0)
+
+Bij het ketelapparaat staat de trigger **Buitentemperatuur is veranderd** met de tag *Temperatuur*. Homey zelf biedt voor deze waarde alleen de kaarten "wordt meer dan" en "wordt minder dan" aan.

@@ -18,7 +18,8 @@ class MockHomey {
   constructor() {
     this.timers = [];
     this.drivers = { getDriver: id => ({ getDevices: () => registry[id] || [] }) };
-    this.flow = { getActionCard: id => ({ registerRunListener: fn => { flowListeners[id] = fn; } }) };
+    this.triggered = [];
+    this.flow = { getDeviceTriggerCard: id => ({ trigger: async (dev, tokens) => { this.triggered.push({ id, tokens }); } }), getActionCard: id => ({ registerRunListener: fn => { flowListeners[id] = fn; } }) };
   }
 
   // Like the real Homey (seen on a Homey Pro): __() does NOT fill {{tokens}}; the app must do that itself.

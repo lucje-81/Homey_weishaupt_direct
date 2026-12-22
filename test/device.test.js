@@ -470,3 +470,18 @@ test('a stuck boiler that keeps repeating an old answer: no values change, polli
     assert.equal(boiler.writes.length, writesBefore, 'nothing is written to a stuck boiler');
   } finally { await stop(); }
 });
+
+test('flow trigger fires only when the outdoor temperature changes', async () => {
+  const { device, stop } = await setup();
+  try {
+    const fired = [];
+    device.homey.flow.getDeviceTriggerCard = id => ({ trigger: async (d, tokens) => { fired.push({ id, tokens }); } });
+    await device._setCaps({ 'measure_temperature.outdoor': 8.8 });
+    await device._setCaps({ 'measure_temperature.outdoor': 8.8 });
+    await device._setCaps({ 'measure_temperature.outdoor': 8.3 });
+    assert.deepEqual(fired, [
+      { id: 'outdoor_temperature_changed', tokens: { temperature: 8.8 } },
+      { id: 'outdoor_temperature_changed', tokens: { temperature: 8.3 } }
+    ]);
+  } finally { await stop(); }
+});

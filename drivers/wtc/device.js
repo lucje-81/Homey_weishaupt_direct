@@ -531,11 +531,25 @@ class WtcDevice extends Homey.Device {
     }
   }
 
+  _fireOutdoorChanged(temperature) {
+    try {
+      this.homey.flow.getDeviceTriggerCard('outdoor_temperature_changed')
+        .trigger(this, { temperature })
+        .catch(err => this.error('Flow trigger failed', err.message));
+    } catch (err) {
+      this.error('Flow trigger failed', err.message);
+    }
+  }
+
   async _setCaps(map) {
     for (const [capability, value] of Object.entries(map)) {
       if (!this.hasCapability(capability)) continue;
       try {
+        const before = capability === 'measure_temperature.outdoor' ? this.getCapabilityValue(capability) : undefined;
         await this.setCapabilityValue(capability, value === undefined ? null : value);
+        if (capability === 'measure_temperature.outdoor' && typeof value === 'number' && value !== before) {
+          this._fireOutdoorChanged(value);
+        }
       } catch (err) {
         this.error(`Could not set ${capability}`, err.message);
       }

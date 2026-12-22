@@ -994,6 +994,37 @@
           }
         ]
       }
+    ],
+    "triggers": [
+      {
+        "id": "outdoor_temperature_changed",
+        "title": {
+          "en": "Outdoor temperature changed",
+          "nl": "Buitentemperatuur is veranderd"
+        },
+        "hint": {
+          "en": "Fires every time the boiler reports a different outdoor temperature.",
+          "nl": "Gaat af telkens als de ketel een andere buitentemperatuur meldt."
+        },
+        "tokens": [
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "example": 4.5
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wtc"
+          }
+        ]
+      }
     ]
   },
   "widgets": {
