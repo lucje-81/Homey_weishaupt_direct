@@ -12,6 +12,10 @@ class CircuitDriver extends Homey.Driver {
     this.homey.flow.getActionCard('set_room_setpoint').registerRunListener(async args => {
       return args.device.setSetpoint(args.temperature);
     });
+    // Flow action: set the operating mode of the circuit (e.g. reduced while the room is warm enough)
+    this.homey.flow.getActionCard('set_circuit_mode').registerRunListener(async args => {
+      return args.device.setMode(args.mode && args.mode.id ? args.mode.id : args.mode);
+    });
     this.log('Circuit driver initialised');
   }
 

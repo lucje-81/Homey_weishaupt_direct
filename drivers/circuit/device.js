@@ -115,6 +115,15 @@ class CircuitDevice extends Homey.Device {
     return true;
   }
 
+  /** Flow: set the operating mode; nothing is written when the circuit already has that mode. */
+  async setMode(mode) {
+    const MODES = ['standby', 'time_program_1', 'time_program_2', 'time_program_3', 'summer', 'comfort', 'normal', 'reduced'];
+    if (!MODES.includes(mode)) throw new Error('Invalid mode');
+    if (this.getCapabilityValue('heating_mode_set') === mode) return true;
+    await this._boiler().setCircuitMode(this._index, mode);
+    return true;
+  }
+
   async setMeasuredTemperature(value) {
     const n = Number(value);
     if (!Number.isFinite(n) || n < -30 || n > 60) throw new Error('Invalid temperature');

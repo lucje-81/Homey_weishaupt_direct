@@ -1,6 +1,6 @@
 {
   "id": "community.weishaupt.wtclocal",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -993,6 +993,94 @@
             "filter": "driver_id=wtc"
           }
         ]
+      },
+      {
+        "id": "set_circuit_mode",
+        "title": {
+          "en": "Set heating circuit mode",
+          "nl": "Modus van de verwarmingskring instellen"
+        },
+        "titleFormatted": {
+          "en": "Set mode to [[mode]]",
+          "nl": "Modus instellen op [[mode]]"
+        },
+        "hint": {
+          "en": "Sets the operating mode of this heating circuit (not written again when it is already set). Needs 'Allow changes on the boiler'.",
+          "nl": "Stelt de bedrijfsmodus van deze verwarmingskring in (niet opnieuw geschreven als hij al zo staat). Vraagt dat 'Wijzigingen op de ketel toestaan' aanstaat."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=circuit"
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "values": [
+              {
+                "id": "standby",
+                "label": {
+                  "en": "Standby",
+                  "nl": "Standby"
+                }
+              },
+              {
+                "id": "time_program_1",
+                "label": {
+                  "en": "Time program 1",
+                  "nl": "Tijdprogramma 1"
+                }
+              },
+              {
+                "id": "time_program_2",
+                "label": {
+                  "en": "Time program 2",
+                  "nl": "Tijdprogramma 2"
+                }
+              },
+              {
+                "id": "time_program_3",
+                "label": {
+                  "en": "Time program 3",
+                  "nl": "Tijdprogramma 3"
+                }
+              },
+              {
+                "id": "summer",
+                "label": {
+                  "en": "Summer",
+                  "nl": "Zomer"
+                }
+              },
+              {
+                "id": "comfort",
+                "label": {
+                  "en": "Comfort",
+                  "nl": "Comfort"
+                }
+              },
+              {
+                "id": "normal",
+                "label": {
+                  "en": "Normal",
+                  "nl": "Normaal"
+                }
+              },
+              {
+                "id": "reduced",
+                "label": {
+                  "en": "Reduced",
+                  "nl": "Verlaagd"
+                }
+              }
+            ]
+          }
+        ]
       }
     ],
     "triggers": [
@@ -1017,6 +1105,24 @@
             "example": 4.5
           }
         ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=wtc"
+          }
+        ]
+      },
+      {
+        "id": "burner_started",
+        "title": {
+          "en": "The burner started",
+          "nl": "De brander is gestart"
+        },
+        "hint": {
+          "en": "Fires every time the burner switches from off to on (also for hot water). Use it to count burner starts.",
+          "nl": "Gaat af telkens als de brander van uit naar aan schakelt (ook voor warm water). Handig om brander-starts te tellen."
+        },
         "args": [
           {
             "type": "device",

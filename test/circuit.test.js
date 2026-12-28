@@ -447,3 +447,24 @@ test('flow action: hot water push on the boiler device', async () => {
   await Homey.flowListeners.start_dhw_push({ device: { startDhwPush: async () => { called++; return true; } } });
   assert.equal(called, 1);
 });
+
+test('flow action: set the mode of a circuit (not written when unchanged, invalid mode refused)', async () => {
+  const { main, circuits, stop } = await setup();
+  try {
+    await main._poll();
+    const driver = new CircuitDriver();
+    driver.homey = new Homey.MockHomey();
+    await driver.onInit();
+    assert.equal(appJson.flow.actions.find(a => a.id === 'set_circuit_mode').args[0].filter, 'driver_id=circuit');
+    const current = circuits[1].getCapabilityValue('heating_mode_set');
+    const writes = [];
+    const orig = main.setCircuitMode.bind(main);
+    main.setCircuitMode = async (i, v) => { writes.push([i, v]); return orig(i, v); };
+    await Homey.flowListeners.set_circuit_mode({ device: circuits[1], mode: { id: current } });
+    assert.deepEqual(writes, []);
+    const other = current === 'reduced' ? 'comfort' : 'reduced';
+    await Homey.flowListeners.set_circuit_mode({ device: circuits[1], mode: { id: other } });
+    assert.deepEqual(writes, [[2, other]]);
+    await assert.rejects(Homey.flowListeners.set_circuit_mode({ device: circuits[1], mode: { id: 'bogus' } }));
+  } finally { await stop(); }
+});

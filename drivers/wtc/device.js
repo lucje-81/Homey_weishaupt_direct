@@ -531,6 +531,16 @@ class WtcDevice extends Homey.Device {
     }
   }
 
+  _fireBurnerStarted() {
+    try {
+      this.homey.flow.getDeviceTriggerCard('burner_started')
+        .trigger(this, {})
+        .catch(err => this.error('Flow trigger failed', err.message));
+    } catch (err) {
+      this.error('Flow trigger failed', err.message);
+    }
+  }
+
   _fireOutdoorChanged(temperature) {
     try {
       this.homey.flow.getDeviceTriggerCard('outdoor_temperature_changed')
@@ -545,11 +555,12 @@ class WtcDevice extends Homey.Device {
     for (const [capability, value] of Object.entries(map)) {
       if (!this.hasCapability(capability)) continue;
       try {
-        const before = capability === 'measure_temperature.outdoor' ? this.getCapabilityValue(capability) : undefined;
+        const before = capability === 'measure_temperature.outdoor' || capability === 'burner_active' ? this.getCapabilityValue(capability) : undefined;
         await this.setCapabilityValue(capability, value === undefined ? null : value);
         if (capability === 'measure_temperature.outdoor' && typeof value === 'number' && value !== before) {
           this._fireOutdoorChanged(value);
         }
+        if (capability === 'burner_active' && value === true && before === false) this._fireBurnerStarted();
       } catch (err) {
         this.error(`Could not set ${capability}`, err.message);
       }

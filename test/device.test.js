@@ -485,3 +485,16 @@ test('flow trigger fires only when the outdoor temperature changes', async () =>
     ]);
   } finally { await stop(); }
 });
+
+test('flow trigger fires when the burner starts, not when it stops or at the first reading', async () => {
+  const { device, stop } = await setup();
+  try {
+    const fired = [];
+    device.homey.flow.getDeviceTriggerCard = id => ({ trigger: async () => { fired.push(id); } });
+    await device._setCaps({ burner_active: true });   // first value: unknown before -> no trigger
+    await device._setCaps({ burner_active: false });
+    await device._setCaps({ burner_active: true });
+    await device._setCaps({ burner_active: true });
+    assert.deepEqual(fired, ['burner_started']);
+  } finally { await stop(); }
+});

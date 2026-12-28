@@ -132,3 +132,8 @@ Homey koppelt een gemeten temperatuur aan een instelpunt met hetzelfde achtervoe
 ## Flowkaart: buitentemperatuur is veranderd (vanaf 1.13.0)
 
 Bij het ketelapparaat staat de trigger **Buitentemperatuur is veranderd** met de tag *Temperatuur*. Homey zelf biedt voor deze waarde alleen de kaarten "wordt meer dan" en "wordt minder dan" aan.
+
+## Flowkaarten voor pendelbeveiliging (vanaf 1.14.0)
+
+- **De brander is gestart** (trigger, ketelapparaat): gaat af telkens als de brander van uit naar aan gaat. Handig om brander-starts per half uur te tellen.
+- **Modus van de verwarmingskring instellen** (actie, circuit-apparaat): zet bijvoorbeeld de vloerverwarming op *Verlaagd* als de kamer warm genoeg is. Er wordt niets geschreven als de kring al in die modus staat.
